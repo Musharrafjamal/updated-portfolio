@@ -540,9 +540,7 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
             0,
           );
         if (wide) {
-          heroExit
-            .to(".hero-kicker", { yPercent: -80 }, 0)
-            .to(".hero-bottom", { yPercent: -70 }, 0);
+          heroExit.to(".hero-bottom", { yPercent: -70 }, 0);
           select<HTMLElement>("[data-motion-heading]").forEach(
             (heading, index) => {
               gsap.fromTo(

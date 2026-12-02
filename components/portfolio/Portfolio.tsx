@@ -244,14 +244,6 @@ export default function Portfolio() {
           className="hero page-container"
           aria-labelledby="hero-title"
         >
-          <div className="hero-kicker" data-hero-reveal>
-            <span className="eyebrow">Engineer & designer</span>
-            <span className="hero-occupation">
-              Senior software engineer
-              <br />
-              <span>Full stack · AI · Design</span>
-            </span>
-          </div>
           <h1 id="hero-title" className="hero-title">
             <span className="hero-line">
               <span data-hero-line>Musharraf</span>
@@ -271,7 +263,7 @@ export default function Portfolio() {
                 <PortfolioImage
                   src={portrait}
                   fallbackLabel="Musharraf Jamal"
-                  fallbackDescription="Engineer. Designer. Builder."
+                  fallbackDescription="Portrait unavailable."
                   alt="Editorial portrait of Musharraf Jamal"
                   width={1024}
                   height={1536}
