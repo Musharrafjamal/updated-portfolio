@@ -15,14 +15,14 @@ One hero image per project lives in `/public`:
 ## Projects (in the order they should appear)
 
 ### 1. Revizer
-- **URL:** https://revizer.in
+- **URL:** https://revizer.musharrafjamal.com
 - **Tagline:** AI Study Buddy for Active Recall
 - **Description:** Mobile-first AI study app that turns PDFs, notes, and images into voice-driven revision sessions using active recall and spaced repetition. Built for Indian exam aspirants (JEE, NEET, UPSC, CAT).
 - **My Role:** Solo founder · full-stack + AI engineer
 - **Stack:** Expo / React Native, Convex, voice AI (TTS + STT), Cloudflare R2
 - **Status:** Live on Google Play Store
 - **Image:** `/revizer.png`
-- **CTA:** Visit site → revizer.in
+- **CTA:** Visit site → revizer.musharrafjamal.com
 
 ### 2. Greenloom
 - **URL:** https://greenloom.ai
@@ -38,7 +38,7 @@ One hero image per project lives in `/public`:
 - **URL:** https://github.com/Musharrafjamal/snaplock
 - **Tagline:** End-to-End Database Backup & Migration for Startups and Indie Devs
 - **Description:** Open-source platform for managing database backups across MongoDB, PostgreSQL, MySQL, and Redis. Supports DB-to-DB migration, scheduled backups with N-day retention, encrypted push to AWS S3 / Cloudflare R2, and a unified cost + health dashboard across all client projects.
-- **Used by:** Greenmint Labs (greenmintlabs.com) and individual developers
+- **Used by:** Greenloom (greenloom.ai) and individual developers
 - **My Role:** Creator · full-stack + infrastructure
 - **Status:** Production · Open Source
 - **Image:** `/snaplock.png`

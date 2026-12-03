@@ -1,0 +1,158 @@
+.tech-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 84px);
+  border-top: 1px solid var(--line);
+  padding-block: clamp(52px, 6vw, 92px);
+}
+.stack-intro h2 {
+  font-size: clamp(48px, 5.8vw, 88px);
+  line-height: 1.07;
+  font-weight: 500;
+  letter-spacing: -.065em;
+}
+.stack-intro em {
+  color: #55643a;
+  letter-spacing: -.035em;
+}
+
+/* Each plate has a separate lower rim so the edge stays visible as it turns. */
+.stack-sculpture {
+  position: relative;
+  width: min(90%, 390px);
+  aspect-ratio: 1.08;
+  margin: clamp(16px, 2vw, 32px) auto 0 0;
+  isolation: isolate;
+}
+.stack-shadow {
+  position: absolute;
+  inset: 78% 9% 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #22271948, transparent 70%);
+  filter: blur(9px);
+}
+.stack-layer {
+  --turn: -38deg;
+  --tilt: 56deg;
+  --round: 17%;
+  position: absolute;
+  width: 62%;
+  aspect-ratio: 1;
+  left: 19%;
+  top: 50%;
+  transform: translateY(calc(-50% + var(--lift)));
+}
+.stack-layer::before,
+.stack-layer > span {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--round);
+  transform: rotateX(var(--tilt)) rotateZ(var(--turn));
+}
+.stack-layer::before {
+  content: "";
+  translate: 0 3.4%;
+  background: var(--edge);
+  box-shadow: -9px 16px 16px -6px #20251442, -2px 5px 6px #20251426;
+}
+.stack-layer > span {
+  display: grid;
+  place-items: center;
+  background: var(--face);
+  box-shadow: inset 0 0 0 1px #ffffff75, inset 2px 3px 3px #ffffff70,
+    inset -2px -3px 4px #25291b32;
+}
+.stack-base {
+  --lift: 33%;
+  --face: linear-gradient(115deg, #60635b, #242721 54%, #424438);
+  --edge: linear-gradient(100deg, #252621, #12130f 40%, #595b50 51%, #171914 68%);
+}
+.stack-metal {
+  --lift: 11%;
+  --face: linear-gradient(120deg, #b1b4a8, #f2f1ea 29%, #a3a699 65%, #deded6);
+  --edge: linear-gradient(90deg, #858679, #deded2 16%, #717566 42%, #eeeee4 52%, #858879 75%);
+}
+.stack-lime {
+  --lift: -11%;
+  --face: linear-gradient(120deg, #edf9ac, #c8e56c 54%, #a6c53d);
+  --edge: linear-gradient(95deg, #91a451, #dbf683 18%, #9aae48 42%, #eefcb1 52%, #92ae38 74%);
+}
+.stack-cap {
+  --lift: -33%;
+  --face: linear-gradient(125deg, #fffffc, #e5e6da 60%, #f9f9ef);
+  --edge: linear-gradient(90deg, #aaa997, #f5f4e8 20%, #aeaf9f 43%, #fffef6 53%, #bfc1af 73%);
+}
+.stack-cap svg {
+  width: 43%;
+  color: #272b23;
+  filter: drop-shadow(0 2px 0 #fff);
+}
+
+.stack-groups { display: grid; gap: clamp(28px, 3vw, 46px); }
+.stack-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #556047;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+.stack-group h3 span {
+  flex: 1;
+  height: 1px;
+  background: #cdd1c2;
+  transform-origin: left;
+}
+.stack-group ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 17px 0 0;
+  padding: 0;
+}
+.stack-group li {
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 1vw, 16px);
+  font-size: clamp(15px, 1.23vw, 19px);
+  font-weight: 500;
+  letter-spacing: -.03em;
+}
+.stack-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(44px, 4vw, 58px);
+  aspect-ratio: 1;
+  border-radius: 26%;
+  background: linear-gradient(150deg, #fff, #f6f6ef 65%, #e6e7dc);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 2px #494f331c,
+    0 0 0 1px #d5d7cb, 0 2px 1px #b8bbae, 0 5px 7px -3px #292e203d;
+}
+.stack-mark :is(svg, img) { width: 58%; height: 58%; }
+.stack-mark [stroke="#61DAFB"] { stroke: #087b9d; }
+.stack-mark [fill="#61DAFB"] { fill: #087b9d; }
+@media (max-width: 1050px) {
+  .tech-stack { grid-template-columns: 36% minmax(0, 1fr); gap: 4%; }
+  .stack-intro h2 { font-size: 5.3vw; }
+  .stack-sculpture { width: 100%; }
+  .stack-group li { font-size: 14px; }
+}
+@media (max-width: 860px) {
+  .stack-group li { flex-direction: column; text-align: center; gap: 10px; }
+  .stack-group h3 { font-size: 10px; }
+}
+@media (max-width: 700px) {
+  .tech-stack { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-block: 38px; }
+  .stack-intro h2 { font-size: clamp(44px, 11vw, 66px); }
+  .stack-sculpture { width: min(68%, 250px); margin: 14px auto 0; }
+  .stack-group li { font-size: clamp(12px, 3.3vw, 15px); }
+  .stack-group ul { margin-top: 14px; }
+}
+@media print {
+  .tech-stack, .stack-group { break-inside: avoid; }
+  .stack-group * { opacity: 1 !important; transform: none !important; }
+}

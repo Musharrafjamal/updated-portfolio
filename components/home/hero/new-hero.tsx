@@ -69,7 +69,7 @@ const NewHero = () => {
           <hr className="border-zinc-300 dark:border-zinc-700 my-2 md:my-3" />
           <p className="text-zinc-700 dark:text-zinc-200 font-light text-lg sm:text-xl md:text-4xl text-center md:text-left leading-snug">
             Senior software engineer with{" "}
-            <span className="font-medium text-zinc-900 dark:text-white">2+ Years</span> of experience
+            <span className="font-medium text-zinc-900 dark:text-white">3 Years</span> of experience
             building scalable, AI-powered full-stack platforms across web and
             mobile.
           </p>

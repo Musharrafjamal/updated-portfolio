@@ -7,6 +7,71 @@ import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger);
 
+function animateTechStack(root: HTMLElement) {
+  const section = root.querySelector<HTMLElement>("#stack");
+  const sculpture = section?.querySelector<HTMLElement>(".stack-sculpture");
+  if (!section || !sculpture) return;
+
+  // The four discs open at different speeds, then turn back into a single stack.
+  const layers = sculpture.querySelectorAll<HTMLElement>(".stack-layer");
+  const unfold = gsap.timeline({
+    scrollTrigger: {
+      trigger: sculpture,
+      start: "top bottom",
+      end: "bottom top",
+      scrub: 0.45,
+    },
+  });
+  layers.forEach((layer, index) => {
+    const depth = 1.5 - index;
+    unfold
+      .fromTo(layer, {
+        "--lift": `${depth * 5}%`,
+        "--turn": "4deg",
+        "--tilt": "28deg",
+        "--round": "50%",
+      }, {
+        "--lift": `${depth * 23}%`,
+        "--turn": `${-40 + depth * 5}deg`,
+        "--tilt": "56deg",
+        "--round": "17%",
+        duration: 0.42,
+        ease: "power2.inOut",
+      }, index * 0.025)
+      .to(layer, {
+        "--lift": `${depth * 6}%`,
+        "--turn": "-100deg",
+        "--tilt": "42deg",
+        "--round": "50%",
+        duration: 0.32,
+        ease: "power2.inOut",
+      }, 0.68);
+  });
+  unfold
+    .fromTo(sculpture, { yPercent: 9 }, { yPercent: -9, duration: 1, ease: "none" }, 0)
+    .fromTo(sculpture.querySelector(".stack-shadow"), { scale: 0.65, opacity: 0.3 },
+      { scale: 1, opacity: 1, duration: 0.42 }, 0)
+    .to(sculpture.querySelector(".stack-shadow"), { scale: 0.7, opacity: 0.35, duration: 0.32 }, 0.68);
+
+  section.querySelectorAll<HTMLElement>(".stack-group").forEach((group) => {
+    // Move by column widths so the marks fan out from the middle on every layout.
+    gsap.timeline({
+      scrollTrigger: { trigger: group, start: "top 98%", end: "top 69%", scrub: 0.28 },
+    })
+      .from(group.querySelector("h3 span"), { scaleX: 0, duration: 0.8, ease: "power2.out" }, 0)
+      .from(group.querySelectorAll("li"), {
+        xPercent: (index) => (1 - index) * 92,
+        y: 16, opacity: 0, duration: 0.85, ease: "power3.out",
+      }, 0)
+      .from(group.querySelectorAll(".stack-mark"), {
+        borderRadius: "50%", rotation: -18, scale: 0.78, duration: 0.7, ease: "power2.out",
+      }, 0)
+      .from(group.querySelectorAll(".stack-name"), {
+        opacity: 0, y: 7, stagger: 0.05, duration: 0.42, ease: "power2.out",
+      }, 0.22);
+  });
+}
+
 export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
   useEffect(() => {
     const element = root.current;
@@ -19,18 +84,44 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
     media.add(
       "(prefers-reduced-motion: no-preference)",
       () => {
-        const preferenceCleanups: (() => void)[] = [];
         lenis = new Lenis({
           duration: 1.25,
           smoothWheel: true,
           syncTouch: false,
-          anchors: { offset: -32 },
           prevent: (node) => node.closest("dialog") !== null,
         });
         const activeLenis = lenis;
+        // Let one scroller handle each anchor so native fragment scrolling
+        // cannot interrupt the animated trip to the section.
+        const navigate = (event: MouseEvent) => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+              event.ctrlKey || event.shiftKey || event.altKey) return;
+          const link = event.target instanceof Element
+            ? event.target.closest<HTMLAnchorElement>('a[href^="#"]')
+            : null;
+          if (!link || link.target || link.hasAttribute("download")) return;
+          const target = document.getElementById(link.hash.slice(1));
+          if (!target) return;
+          event.preventDefault();
+          if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+          const top = window.scrollY + target.getBoundingClientRect().top;
+          const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+          target.focus({ preventScroll: true });
+          activeLenis.scrollTo(top - padding);
+        };
+        element.addEventListener("click", navigate);
         activeLenis.on("scroll", ScrollTrigger.update);
         const tick = (time: number) => activeLenis.raf(time * 1000);
         gsap.ticker.add(tick);
+
+        const header = element.querySelector<HTMLElement>(".site-header");
+        if (header) {
+          gsap.to(header, {
+            yPercent: -30,
+            ease: "none",
+            scrollTrigger: { start: 0, end: () => header.offsetHeight, scrub: true },
+          });
+        }
 
         if (performance.now() < 2500 && window.scrollY < 80)
           gsap
@@ -70,6 +161,29 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
           });
         });
 
+        select<HTMLElement>(".career-entries > li").forEach((row) => {
+          const card = row.querySelector(".career-entry");
+          const skills = row.querySelector(".career-skills");
+          // Measure the stationary row. Hold the card still through the reading area.
+          gsap.timeline({
+            scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: 0.32 },
+          })
+            .from(card, { y: 32, scale: 0.965, opacity: 0, duration: 0.2, ease: "sine.out" }, 0)
+            .fromTo(row.querySelector(".career-engraving span"), { y: 20 }, {
+              y: -20, duration: 1, ease: "none",
+            }, 0)
+            .to(card, { y: -24, scale: 0.975, opacity: 0, duration: 0.16, ease: "sine.in" }, 0.84);
+
+          gsap.from(row.querySelectorAll(".career-skills li"), {
+            y: 10,
+            opacity: 0,
+            stagger: 0.045,
+            duration: 0.32,
+            ease: "power2.out",
+            scrollTrigger: { trigger: skills, start: "top 98%", toggleActions: "play none none reverse" },
+          });
+        });
+
         // The masks keep large typography crisp while each line travels into view.
         select<HTMLElement>("[data-motion-heading]").forEach((heading) => {
           gsap.from(heading.querySelectorAll(".motion-line > *"), {
@@ -87,210 +201,7 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
           });
         });
 
-        gsap.fromTo(
-          "[data-reading-reveal] .reading-word",
-          {
-            color: "#666e5c",
-          },
-          {
-            color: "#20231f",
-            stagger: 0.12,
-            duration: 0.25,
-            ease: "none",
-            scrollTrigger: {
-              trigger: "[data-reading-reveal]",
-              start: "top 82%",
-              end: "bottom 48%",
-              scrub: 0.6,
-            },
-          },
-        );
-
-        select<HTMLElement>("[data-capability-reveal]").forEach(
-          (item, index) => {
-            gsap.from(item, {
-              x: -70,
-              opacity: 0,
-              duration: 1,
-              delay: index * 0.08,
-              ease: "power4.out",
-              scrollTrigger: {
-                trigger: item,
-                start: "top 88%",
-                toggleActions: "play none none reverse",
-              },
-            });
-          },
-        );
-
-        const object = element.querySelector<HTMLElement>(".craft-object");
-        if (object) {
-          gsap.from(object, {
-            y: 110,
-            rotation: 9,
-            scale: 0.85,
-            ease: "none",
-            scrollTrigger: {
-              trigger: object,
-              start: "top 95%",
-              end: "top 38%",
-              scrub: 1,
-            },
-          });
-          [".orbit-one", ".orbit-two"].forEach((selector, index) => {
-            gsap.to(object.querySelector(selector), {
-              rotation: index ? -220 : 280,
-              ease: "none",
-              scrollTrigger: {
-                trigger: object,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1.4,
-              },
-            });
-          });
-          gsap.to(object.querySelector(".object-grid"), {
-            y: -40,
-            ease: "none",
-            scrollTrigger: {
-              trigger: object,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
-            },
-          });
-          const capabilityObserver = new MutationObserver(() => {
-            gsap.fromTo(
-              object.querySelector(".object-label p"),
-              { y: 18, autoAlpha: 0 },
-              {
-                y: 0,
-                autoAlpha: 1,
-                duration: 0.45,
-                ease: "power3.out",
-                overwrite: true,
-              },
-            );
-          });
-          capabilityObserver.observe(object, {
-            attributes: true,
-            attributeFilter: ["class"],
-          });
-          preferenceCleanups.push(() => {
-            capabilityObserver.disconnect();
-            const label = object.querySelector(".object-label p");
-            gsap.killTweensOf(label);
-            gsap.set(label, { clearProps: "transform,opacity,visibility" });
-          });
-        }
-
-        select<HTMLElement>("[data-experience-reveal]").forEach((item) => {
-          const timeline = gsap.timeline({
-            scrollTrigger: {
-              trigger: item,
-              start: "top 90%",
-              end: "top 24%",
-              scrub: 0.65,
-            },
-          });
-          timeline
-            .fromTo(
-              item,
-              { "--line-progress": 0 },
-              { "--line-progress": 1, duration: 0.55, ease: "power3.inOut" },
-            )
-            .from(
-              item.querySelector(".experience-period"),
-              {
-                x: -32,
-                opacity: 1,
-                duration: 0.6,
-                ease: "power4.out",
-              },
-              0.1,
-            )
-            .from(
-              item.querySelector(".experience-role > span"),
-              { yPercent: 125, duration: 0.55, ease: "power3.out" },
-              0.1,
-            )
-            .from(
-              item.querySelector(".experience-company > span"),
-              { yPercent: 120, duration: 0.4, ease: "power3.out" },
-              0.22,
-            )
-            .from(
-              item.querySelector(".experience-index"),
-              {
-                y: 42,
-                rotation: -18,
-                opacity: 1,
-                duration: 0.65,
-                ease: "power3.out",
-              },
-              0.08,
-            )
-            .from(
-              item.querySelector(".experience-detail p"),
-              { y: 32, duration: 0.5, ease: "power3.out" },
-              0.23,
-            )
-            .from(
-              item.querySelectorAll(".experience-detail .tool-tags > span"),
-              {
-                y: 18,
-                opacity: 1,
-                stagger: 0.045,
-                duration: 0.3,
-                ease: "power2.out",
-              },
-              0.32,
-            )
-            .from(
-              item.querySelector(".experience-node"),
-              {
-                scale: 0.35,
-                backgroundColor: "#f3f2ed",
-                duration: 0.5,
-                ease: "power2.out",
-              },
-              0.15,
-            );
-        });
-        gsap.fromTo(
-          ".experience-spine > span",
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".experience-list",
-              start: "top 65%",
-              end: "bottom 50%",
-              scrub: 0.5,
-            },
-          },
-        );
-        gsap.to(".experience-emblem > svg", {
-          rotation: 360,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#experience",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1,
-          },
-        });
-        gsap.to(".experience-emblem > span", {
-          rotation: -180,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#experience",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1,
-          },
-        });
+        animateTechStack(element);
 
         const marquee = element.querySelector<HTMLElement>(".marquee-track");
         if (marquee) {
@@ -395,12 +306,12 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
         return () => {
           gsap.ticker.remove(tick);
           activeLenis.destroy();
+          element.removeEventListener("click", navigate);
           lenis = undefined;
           resizeObserver.disconnect();
           dialogObserver.disconnect();
           element.removeEventListener("close", onDialog, true);
           clearTimeout(refreshTimer);
-          preferenceCleanups.forEach((cleanup) => cleanup());
         };
       },
       element,
@@ -560,16 +471,6 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
             },
           );
         }
-        gsap.to(".about-signature svg", {
-          rotation: 260,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#about",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1,
-          },
-        });
       },
       element,
     );

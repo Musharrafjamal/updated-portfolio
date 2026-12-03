@@ -255,7 +255,7 @@ export default function ProfileCard() {
                 </span>
               </motion.div>
               <div className="mt-4 text-md">
-                2+ years building scalable, AI-powered full-stack platforms
+                3 years building scalable, AI-powered full-stack platforms
                 across web and mobile.
               </div>
               <SocialLinks />

@@ -1,11 +1,9 @@
+import { experience } from "@/lib/experience";
 import { useInView } from "framer-motion";
 import {
-  Code,
-  Users,
   ChevronUp,
   ChevronDown,
   ArrowRight,
-  Briefcase,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -15,47 +13,7 @@ const ExperienceTimelineSection = () => {
   const isInView = useInView(containerRef, { once: false });
   const [selectedExp, setSelectedExp] = useState<string | null>(null);
 
-  const experiences = [
-    {
-      id: "senior",
-      title: "Senior Software Engineer",
-      company: "Greenmint Labs",
-      period: "October 2025 - Present",
-      color: "bg-indigo-500",
-      icon: <Briefcase size={18} />,
-      responsibilities: [
-        "Engineering full-stack applications with React, Node.js, and Express, focused on performance, scalability, and security",
-        "Leading the design and management of complex MongoDB schemas and APIs powering core business features",
-        "Collaborating cross-functionally to scope and deliver new features aligned with product roadmap",
-      ],
-    },
-    {
-      id: "lead",
-      title: "Team Lead",
-      company: "Code Query",
-      period: "February 2025 - September 2025",
-      color: "bg-purple-500",
-      icon: <Users size={18} />,
-      responsibilities: [
-        "Led end-to-end development of a high-traffic service-provider marketplace, achieving 80% performance improvement and 95% system reliability",
-        "Architected secure JWT-based authentication and deployed automation pipelines that reduced manual workload by 40%",
-        "Managed a cross-functional team of engineers and designers across feature delivery cycles",
-      ],
-    },
-    {
-      id: "sde",
-      title: "Software Development Engineer",
-      company: "Ghosting Tech",
-      period: "February 2024 - January 2025",
-      color: "bg-green-500",
-      icon: <Code size={18} />,
-      responsibilities: [
-        "Progressed from Intern to SDE, shipping responsive web apps and RESTful APIs with Next.js, React, and Node.js",
-        "Drove a 45% load-time reduction and 60% improvement in report generation; integrated secure payment gateways",
-        "Established an automated testing framework adopted across the team",
-      ],
-    },
-  ];
+  const colors = ["bg-indigo-500", "bg-purple-500", "bg-green-500"];
 
   return (
     <div ref={containerRef} className="relative py-8">
@@ -67,7 +25,7 @@ const ExperienceTimelineSection = () => {
       />
 
       <div className="space-y-12 relative z-10">
-        {experiences.map((exp, index) => (
+        {experience.map((exp, index) => (
           <div key={exp.id} className="relative">
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
@@ -90,7 +48,7 @@ const ExperienceTimelineSection = () => {
                     transition={{ duration: 0.5, delay: index * 0.2 + 0.2 }}
                   >
                     <h4 className="text-lg font-bold font-moonWalk text-indigo-500 dark:text-indigo-400">
-                      {exp.title}
+                      {exp.role}
                     </h4>
                     <p className="text-sm text-zinc-600 dark:text-zinc-100">
                       {exp.company}
@@ -125,7 +83,7 @@ const ExperienceTimelineSection = () => {
               </div>
 
               <motion.div
-                className={`w-8 h-8 rounded-full z-20 flex items-center justify-center ${exp.color} text-white shadow-lg`}
+                className={`w-8 h-8 rounded-full z-20 flex items-center justify-center ${colors[index]} text-white shadow-lg`}
                 initial={{ scale: 0 }}
                 animate={isInView ? { scale: 1 } : { scale: 0 }}
                 transition={{
@@ -135,7 +93,7 @@ const ExperienceTimelineSection = () => {
                 }}
                 whileHover={{ scale: 1.2 }}
               >
-                {exp.icon}
+                <exp.Icon size={18} />
               </motion.div>
 
               <div
@@ -150,7 +108,7 @@ const ExperienceTimelineSection = () => {
                     transition={{ duration: 0.5, delay: index * 0.2 + 0.2 }}
                   >
                     <h4 className="text-lg font-bold font-moonWalk text-indigo-500 dark:text-indigo-400">
-                      {exp.title}
+                      {exp.role}
                     </h4>
                     <p className="text-sm text-zinc-600 dark:text-zinc-100">
                       {exp.company}
@@ -196,13 +154,13 @@ const ExperienceTimelineSection = () => {
                   className="mt-4 overflow-hidden"
                 >
                   <div
-                    className={`mx-auto w-full p-4 bg-white dark:bg-zinc-800 rounded-lg border border-indigo-500 mb-1 ${exp.color}`}
+                    className={`mx-auto w-full p-4 bg-white dark:bg-zinc-800 rounded-lg border border-indigo-500 mb-1 ${colors[index]}`}
                   >
                     <h5 className="font-medium font-moonWalk mb-2">
                       Key Achievements
                     </h5>
                     <ul className="space-y-2">
-                      {exp.responsibilities.map((item, i) => (
+                      {[exp.summary, ...exp.highlights].map((item, i) => (
                         <motion.li
                           key={i}
                           className="flex items-start gap-2 text-sm"

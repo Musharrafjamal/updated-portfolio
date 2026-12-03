@@ -13,11 +13,11 @@ Open http://localhost:3030. For a production preview, run `npm run build` follow
 
 ## Design and motion
 
-The page combines Manrope with Instrument Serif, warm ivory surfaces, ink typography, and a lime accent. A connected MJ monogram with a lime folded corner and personal name wordmark identify the header, with matching SVG/PNG favicons and an Apple icon. Navigation stays in normal document flow. The résumé link uses the original portfolio's Google document. GSAP and ScrollTrigger drive scroll-linked masked headings, a kinetic hero exit, an about-text reading reveal, rotating craft orbits, and a marquee that responds to scroll velocity. The experience timeline fills as you scroll, with drawn dividers, masked roles, moving markers and a rotating emblem. Lenis provides smooth wheel scrolling while retaining native touch scrolling.
+The page combines Manrope with Instrument Serif, warm ivory surfaces, ink typography, and a lime accent. A connected MJ monogram with a lime folded corner and personal name wordmark identify the header, with matching SVG/PNG favicons and an Apple icon. Navigation stays in normal document flow. Résumé links open the PDF in `public/resume.pdf`. GSAP and ScrollTrigger drive scroll-linked masked headings, a kinetic hero exit, an unfolding tech stack, and a marquee that responds to scroll velocity. Work history displays every role from `lib/experience.ts` in reading order, with labeled skill marks and paper tickets that ease into and out of view as you scroll. The tickets stay still with reduced motion enabled. Lenis provides smooth wheel scrolling while retaining native touch scrolling.
 
 Revizer leads the gallery in an asymmetric 16:9 film/content row, followed by four projects in a 2×2 grid. The complete film remains visible beside top-aligned content. Clicking the video, titles, or descriptions opens project details; separate compact play/pause and mute controls manage playback. Playback pauses offscreen, in a hidden tab, or behind any project dialog, and preserves manual pause and mute choices.
 
-Each card has a reversible scroll timeline: the complete composition lifts into place, a numbered curtain uncovers still artwork, and titles reveal through masks. Cards hold steady for reading before drifting upward on exit. Still covers keep their native 3:2 aspect ratio, including in the detail dialog. Artwork remains stationary on hover; only the outline and caption arrow respond. Keyboard focus settles and opens a card immediately. Short captions keep the main page focused, with detailed facts available in native project dialogs. Dialogs manage focus and pause background scrolling. Experience details and the contact form are always visible; capability panels support keyboard interaction. Reduced-motion preferences remove decorative animations.
+Each card has a reversible scroll timeline: the complete composition lifts into place, a numbered curtain uncovers still artwork, and titles reveal through masks. Cards hold steady for reading before drifting upward on exit. Still covers keep their native 3:2 aspect ratio, including in the detail dialog. Artwork remains stationary on hover; only the outline and caption arrow respond. Keyboard focus settles and opens a card immediately. Short captions keep the main page focused, with detailed facts available in native project dialogs. Dialogs manage focus and pause background scrolling. The tech stack, experience details, and contact form are visible without opening a panel. Reduced-motion preferences remove decorative animations.
 
 ## Sharing
 
@@ -32,7 +32,8 @@ The Vercel project `portfolio` serves `musharrafjamal.com` from its Production e
 - `components/portfolio/ProjectFilm.tsx`: Revizer playback and visibility behavior.
 - `app/layout.tsx`: domain, page metadata and social previews.
 - `lib/site.ts`, `app/robots.ts`, and `app/sitemap.ts`: shared site identity and crawl URLs.
-- `components/portfolio/portfolio-data.ts`: curated presentation, capabilities, and experience.
+- `components/portfolio/portfolio-data.ts`: curated project presentation.
+- `components/portfolio/TechStack.tsx`: tool groups and brand marks.
 - `components/work/data.ts`: project facts, roles, technology, and destination URLs.
 - `components/portfolio/usePortfolioMotion.ts`: GSAP/Lenis behavior and cleanup.
 - `app/globals.css`: responsive page design and interaction states.

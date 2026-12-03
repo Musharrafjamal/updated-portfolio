@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Pause, Play, RotateCw, Volume2, VolumeX } from "lucide-react";
+import { Globe, Pause, Play, RotateCw, Volume2, VolumeX } from "lucide-react";
 import { filmCover, filmPoster } from "./portfolio-media";
 
 type Connection = EventTarget & { saveData?: boolean; effectiveType?: string };
@@ -260,8 +260,8 @@ export default function ProjectFilm({
         <span className="film-cover-index">01</span>
       </span>
       <noscript>
-        <a className="film-no-script" href="https://revizer.in">
-          Visit Revizer ↗
+        <a className="film-no-script" href="https://revizer.musharrafjamal.com">
+          Visit Revizer <Globe size={15} aria-hidden="true" />
         </a>
       </noscript>
     </div>

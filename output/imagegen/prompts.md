@@ -5,7 +5,7 @@ Generated with the built-in `image_gen.imagegen` tool on 2026-09-30. PNG outputs
 These are generated editorial product representations, not direct screenshots. UI concepts and product features were informed by the existing local mockups and the live/source projects. No metrics depicted in the artwork should be treated as product claims.
 
 ## Source review
-- Revizer: https://www.revizer.in — voice-first active recall, notebooks, PDF/image/raw text imports, corrective revision, spaced repetition; dark orange visual identity inherited from public/mockups/revizer.png.
+- Revizer: https://revizer.musharrafjamal.com — voice-first active recall, notebooks, PDF/image/raw text imports, corrective revision, spaced repetition; dark orange visual identity inherited from public/mockups/revizer.png.
 - Greenloom: https://greenloom.ai/en — current product focuses on payment reconciliation, matched payouts, fee exceptions, review and approval, audit trail. This differs from the previous broad ERP-agent portfolio copy. Forest-green/ivory identity inherited from public/mockups/greenloom.png.
 - SnapLock: https://github.com/Musharrafjamal/snaplock — README and apps/web/src/app/page.tsx, components/layout/sidebar.tsx, app/globals.css inspected. PostgreSQL and MongoDB backups, encrypted S3/R2 storage, restore/clone, health and storage dashboard. Actual UI uses amber accents, retained inside the new icy-blue studio cover.
 

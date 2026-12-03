@@ -22,9 +22,9 @@ export const projects: Project[] = [
   {
     slug: "revizer",
     title: "Revizer",
-    tagline: "AI Study Buddy for Active Recall",
+    tagline: "AI exam practice platform",
     description:
-      "Mobile-first AI study app that turns PDFs, notes, and images into voice-driven revision sessions using active recall and spaced repetition. Built for Indian exam aspirants — JEE, NEET, UPSC, CAT — with low-bandwidth audio caching, offline review, and TTS in regional voices.",
+      "I built Revizer across three codebases to give Indian students structured exam practice. It turns study material into voice-led active recall sessions, with AI grading, payments, a three-tier speech fallback, and more than 150 documented API routes.",
     role: "Solo founder · full-stack + AI engineer",
     roleKind: "Founder",
     status: "Live · Play Store",
@@ -45,8 +45,8 @@ export const projects: Project[] = [
     ],
     platforms: null,
     cta: {
-      label: "Visit revizer.in",
-      href: "https://revizer.in",
+      label: "Visit Revizer",
+      href: "https://revizer.musharrafjamal.com",
       variant: "primary",
     },
   },
@@ -88,7 +88,7 @@ export const projects: Project[] = [
     tagline:
       "End-to-End Database Backup & Migration for Startups and Indie Devs",
     description:
-      "Open-source platform for managing PostgreSQL and MongoDB backups. Supports restore and clone workflows, scheduled backups with retention policies, encrypted storage on AWS S3 or Cloudflare R2, and a unified health and cost dashboard across projects. Used by Greenmint Labs and individual developers.",
+      "Open-source platform for managing PostgreSQL and MongoDB backups. Supports restore and clone workflows, scheduled backups with retention policies, encrypted storage on AWS S3 or Cloudflare R2, and a unified health and cost dashboard across projects. Used by Greenloom and individual developers.",
     role: "Creator · full-stack + infrastructure",
     roleKind: "Creator",
     status: "Production · Open Source",

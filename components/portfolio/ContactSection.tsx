@@ -7,16 +7,16 @@ import {
   type FormEvent,
   type MouseEvent,
 } from "react";
-import { ArrowUpRight, Check, Copy, Loader2 } from "lucide-react";
+import { Check, Copy, Github, Instagram, Linkedin, Loader2, Mail, MailOpen, MessagesSquare, Send, Twitter } from "lucide-react";
 import { sendEmail, type EmailFailureCode } from "@/app/actions/send-email";
 import "./contact.css";
 
 const emailAddress = "musharrafjamal08@gmail.com";
 const socialLinks = [
-  { label: "LinkedIn", href: "https://linkedin.com/in/musharrafjamal8" },
-  { label: "GitHub", href: "https://github.com/musharrafjamal" },
-  { label: "X / Twitter", href: "https://x.com/musharrafJamal8" },
-  { label: "Instagram", href: "https://www.instagram.com/musharraf_codeverse" },
+  { label: "LinkedIn", Icon: Linkedin, href: "https://linkedin.com/in/musharrafjamal8" },
+  { label: "GitHub", Icon: Github, href: "https://github.com/musharrafjamal" },
+  { label: "X / Twitter", Icon: Twitter, href: "https://x.com/musharrafJamal8" },
+  { label: "Instagram", Icon: Instagram, href: "https://www.instagram.com/musharraf_codeverse" },
 ];
 
 type FormStatus = "idle" | "sending" | "success" | "error";
@@ -137,6 +137,7 @@ export default function ContactSection() {
   return (
     <section
       id="contact"
+      tabIndex={-1}
       className="portfolio-contact"
       aria-labelledby="contact-heading"
     >
@@ -174,7 +175,7 @@ export default function ContactSection() {
             data-contact-cta
             data-cursor="Let's talk"
           >
-            <ArrowUpRight aria-hidden="true" className="contact-talk-arrow" />
+            <MessagesSquare aria-hidden="true" className="contact-talk-icon" />
             <span>Let’s talk</span>
             <span
               className="contact-talk-orbit"
@@ -237,7 +238,7 @@ export default function ContactSection() {
                 <div>
                   <h3 id="contact-form-title">Send a message.</h3>
                 </div>
-                <ArrowUpRight aria-hidden="true" />
+                <Mail aria-hidden="true" />
               </div>
               {status === "success" && (
                 <div
@@ -354,7 +355,7 @@ export default function ContactSection() {
                           aria-hidden="true"
                         />
                       ) : (
-                        <ArrowUpRight size={20} aria-hidden="true" />
+                        <Send size={20} aria-hidden="true" />
                       )}
                     </button>
                   </div>
@@ -379,7 +380,7 @@ export default function ContactSection() {
                           <span className="text-link-label">
                             Open email draft
                           </span>
-                          <ArrowUpRight size={15} aria-hidden="true" />
+                          <MailOpen size={15} aria-hidden="true" />
                         </a>
                         <a
                           className="text-link"
@@ -415,8 +416,8 @@ export default function ContactSection() {
                 rel="noopener noreferrer"
                 aria-label={`${social.label} (opens in a new tab)`}
               >
+                <social.Icon size={15} aria-hidden="true" />
                 <span className="text-link-label">{social.label}</span>
-                <ArrowUpRight size={14} aria-hidden="true" />
               </a>
             ))}
           </nav>

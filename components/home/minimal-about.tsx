@@ -1,3 +1,4 @@
+import { experience } from "@/lib/experience";
 import { SmilePlus, Briefcase, GraduationCap, Languages, AtSign, Phone, Twitter, Github, Linkedin, ExternalLink } from "lucide-react";
 import React, { useState } from "react";
 import Image from "next/image";
@@ -11,7 +12,7 @@ const About = () => {
     { icon: <Twitter className="group-hover:text-blue-400" size={18} />, label: "X", link: "https://x.com/musharrafJamal8" },
     { icon: <Github className="group-hover:text-purple-500" size={18} />, label: "Github", link: "https://github.com/musharrafjamal" },
     { icon: <Linkedin className="group-hover:text-blue-600" size={18} />, label: "LinkedIn", link: "https://linkedin.com/in/musharrafjamal8" },
-    { icon: <ExternalLink className="group-hover:text-green-500" size={18} />, label: "Portfolio", link: "https://musharraf.dev" },
+    { icon: <ExternalLink className="group-hover:text-green-500" size={18} />, label: "Portfolio", link: "https://musharrafjamal.com" },
   ];
 
   const tabs = [
@@ -157,7 +158,7 @@ const About = () => {
                     <span className="text-blue-600">Professional Summary</span>
                   </h3>
                   <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                    Senior Full Stack Developer with 1.5+ years of experience building scalable web applications 
+                    Senior Software Engineer with 3 years of experience building scalable web applications
                     and leading development teams. Expertise in Next.js, TypeScript, Figma, and Expo with a proven 
                     track record of delivering complex projects while mentoring junior developers.
                   </p>
@@ -188,43 +189,15 @@ const About = () => {
                   </h3>
                   
                   <div className="space-y-8">
-                    <ExperienceCard 
-                      title="Team Lead"
-                      company="Code Query"
-                      period="February 2025 - Present"
-                      responsibilities={[
-                        "Led end-to-end development of multiple high-traffic service-booking & e-commerce platforms, improving scalability and performance by 80%",
-                        "Architected multi-panel infrastructure with seamless connectivity, achieving 95% system reliability",
-                        "Led and mentored a diverse team of 6 professionals (2 Jr. devs, 2 Sr. devs, 1 QA tester, 1 UI/UX designer)",
-                        "Implemented advanced authentication system using JWT and OAuth2.0, significantly enhancing security posture",
-                        "Designed and deployed automation processes reducing manual workload by 40% while improving system response times"
-                      ]}
-                    />
-                    
-                    <ExperienceCard 
-                      title="Full Stack Developer"
-                      company="Ghosting Tech"
-                      period="April 2024 - January 2025"
-                      responsibilities={[
-                        "Engineered responsive dashboard applications using Next.js, React and Node.js",
-                        "Optimized database queries, achieving 60% faster report generation",
-                        "Developed comprehensive RESTful API ecosystem for web and mobile applications",
-                        "Reduced application load time by 45% through code splitting and optimization",
-                        "Implemented automated testing infrastructure identifying 85% of potential bugs"
-                      ]}
-                    />
-                    
-                    <ExperienceCard 
-                      title="Intern Full Stack Developer"
-                      company="Ghosting Tech"
-                      period="Patna, Bihar"
-                      responsibilities={[
-                        "Single-handedly delivered client projects 15% ahead of scheduled deadlines",
-                        "Created engaging, interactive UIs using React, Tailwind CSS, and modern JavaScript",
-                        "Integrated secure payment gateway systems for e-commerce applications",
-                        "Implemented mobile-first responsive design principles, improving mobile user engagement by 60%"
-                      ]}
-                    />
+                    {experience.map((job) => (
+                      <ExperienceCard
+                        key={job.id}
+                        title={job.role}
+                        company={job.company}
+                        period={job.period}
+                        responsibilities={[job.summary, ...job.highlights]}
+                      />
+                    ))}
                   </div>
                 </motion.div>
               )}

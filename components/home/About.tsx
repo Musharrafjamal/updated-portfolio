@@ -1,5 +1,6 @@
 "use client";
 
+import { experience } from "@/lib/experience";
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Check, Send, Loader2 } from "lucide-react";
@@ -8,6 +9,18 @@ import { sendEmail } from "@/app/actions/send-email";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+
+const accent = [
+  "from-indigo-500 to-indigo-300 dark:from-indigo-400 dark:to-indigo-600",
+  "from-purple-500 to-purple-300 dark:from-purple-400 dark:to-purple-600",
+  "from-pink-500 to-pink-300 dark:from-pink-400 dark:to-pink-600",
+];
+
+const hover = [
+  "group-hover:text-indigo-600 dark:group-hover:text-indigo-400",
+  "group-hover:text-purple-600 dark:group-hover:text-purple-400",
+  "group-hover:text-pink-600 dark:group-hover:text-pink-400",
+];
 
 const About = () => {
   const containerVariants = {
@@ -45,35 +58,7 @@ const About = () => {
 
           {/* Experience List */}
           <motion.div variants={itemVariants} className="flex flex-col">
-              {[
-                {
-                  title: "Senior Software Engineer",
-                  company: "Greenmint Labs",
-                  period: "2025 — Present",
-                  accent: "from-indigo-500 to-indigo-300 dark:from-indigo-400 dark:to-indigo-600",
-                  hover: "group-hover:text-indigo-600 dark:group-hover:text-indigo-400",
-                  description:
-                    "Engineering scalable, secure full-stack applications with React, Node.js, and Express — owning the MongoDB schemas and APIs that power core business features.",
-                },
-                {
-                  title: "Team Lead",
-                  company: "Code Query",
-                  period: "Feb — Sep 2025",
-                  accent: "from-purple-500 to-purple-300 dark:from-purple-400 dark:to-purple-600",
-                  hover: "group-hover:text-purple-600 dark:group-hover:text-purple-400",
-                  description:
-                    "Led a high-traffic service-provider marketplace to 80% performance gains and 95% reliability while managing a cross-functional team of engineers and designers.",
-                },
-                {
-                  title: "Software Development Engineer",
-                  company: "Ghosting Tech",
-                  period: "2024 — 2025",
-                  accent: "from-pink-500 to-pink-300 dark:from-pink-400 dark:to-pink-600",
-                  hover: "group-hover:text-pink-600 dark:group-hover:text-pink-400",
-                  description:
-                    "Grew from intern to SDE — shipped Next.js apps, drove 45% load-time reductions, and built the team's automated testing framework.",
-                },
-              ].map((exp, i) => (
+              {experience.map((exp, i) => (
                 <motion.div
                   key={i}
                   initial={{ opacity: 0, y: 24 }}
@@ -88,7 +73,7 @@ const About = () => {
                     whileInView={{ scaleX: 1 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.8, delay: i * 0.12 + 0.2, ease: [0.16, 1, 0.3, 1] }}
-                    className={`absolute left-0 top-0 h-px w-full origin-left bg-gradient-to-r ${exp.accent} opacity-50`}
+                    className={`absolute left-0 top-0 h-px w-full origin-left bg-gradient-to-r ${accent[i]} opacity-50`}
                   />
 
                   {/* Meta line */}
@@ -102,13 +87,13 @@ const About = () => {
                   </div>
 
                   {/* Title */}
-                  <h4 className={`text-2xl md:text-3xl font-medium tracking-tight font-moonWalk text-zinc-900 dark:text-zinc-50 leading-[1.2] mb-4 transition-colors duration-300 ${exp.hover}`}>
-                    {exp.title}
+                  <h4 className={`text-2xl md:text-3xl font-medium tracking-tight font-moonWalk text-zinc-900 dark:text-zinc-50 leading-[1.2] mb-4 transition-colors duration-300 ${hover[i]}`}>
+                    {exp.role}
                   </h4>
 
                   {/* Short description */}
                   <p className="text-base md:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed font-light max-w-2xl">
-                    {exp.description}
+                    {exp.summary}
                   </p>
                 </motion.div>
               ))}
