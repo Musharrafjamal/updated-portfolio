@@ -1,44 +1,37 @@
-import { Cloudflare, NestJS, OpenAI, React as ReactLogo, ShadcnUI } from "developer-icons";
-import Image from "next/image";
 import type { ReactNode } from "react";
+import ToolMark, { type Tool } from "./ToolMark";
 import "./tech-stack.css";
 
-function mark(name: string) {
-  return <Image src={`/images/skills/${name}.svg`} width={32} height={32} alt="" />;
-}
-
-const groups = [
+const groups: { title: string; featured: Tool[]; more: Tool[] }[] = [
   {
-    title: "Interfaces & motion",
-    tools: [
-      { name: "React Native", icon: <ReactLogo /> },
-      { name: "shadcn/ui", icon: <ShadcnUI /> },
-      { name: "GSAP", icon: mark("gsap") },
-    ],
+    title: "Languages",
+    featured: ["TypeScript", "JavaScript", "Python"],
+    more: ["SQL", "HTML", "CSS"],
+  },
+  {
+    title: "Web, mobile & design",
+    featured: ["React", "Next.js", "React Native"],
+    more: ["Expo", "Figma", "Tailwind CSS", "shadcn/ui", "GSAP"],
   },
   {
     title: "Backend & APIs",
-    tools: [
-      { name: "NestJS", icon: <NestJS /> },
-      { name: "FastAPI", icon: mark("fastapi") },
-      { name: "Socket.IO", icon: mark("socketdotio") },
-    ],
+    featured: ["Node.js", "NestJS", "FastAPI"],
+    more: ["Express", "REST APIs", "Server Actions", "WebSockets", "Socket.IO", "BullMQ", "Payload CMS"],
   },
   {
     title: "AI & retrieval",
-    tools: [
-      { name: "LangGraph", icon: mark("langgraph") },
-      { name: "OpenAI", icon: <OpenAI /> },
-      { name: "Qdrant", icon: mark("qdrant") },
-    ],
+    featured: ["LangChain", "LangGraph", "Claude"],
+    more: ["OpenAI", "RAG Pipelines", "Agentic Systems", "Qdrant", "Neo4j"],
   },
   {
-    title: "Data & storage",
-    tools: [
-      { name: "Neo4j", icon: mark("neo4j") },
-      { name: "Amazon S3", icon: mark("s3") },
-      { name: "Cloudflare R2", icon: <Cloudflare /> },
-    ],
+    title: "Databases & storage",
+    featured: ["PostgreSQL", "MongoDB", "Redis"],
+    more: ["Convex", "Firebase", "Supabase", "Appwrite", "Amazon S3", "Cloudflare R2"],
+  },
+  {
+    title: "Delivery & integrations",
+    featured: ["Docker", "GitHub", "Vercel"],
+    more: ["Git", "CI/CD", "Clerk", "Razorpay"],
   },
 ];
 
@@ -56,16 +49,19 @@ export default function TechStack({ emblem }: { emblem: ReactNode }) {
         </div>
       </div>
       <div className="stack-groups">
-        {groups.map(({ title, tools }) => (
+        {groups.map(({ title, featured, more }) => (
           <div className="stack-group" key={title}>
             <h3>{title}<span aria-hidden="true" /></h3>
-            <ul role="list">
-              {tools.map(({ name, icon }) => (
+            <ul className="stack-featured" role="list">
+              {featured.map((name) => (
                 <li key={name}>
-                  <span className="stack-mark" aria-hidden="true">{icon}</span>
+                  <span className="stack-mark"><ToolMark name={name} /></span>
                   <span className="stack-name">{name}</span>
                 </li>
               ))}
+            </ul>
+            <ul className="stack-more" role="list">
+              {more.map((name) => <li key={name}><ToolMark name={name} />{name}</li>)}
             </ul>
           </div>
         ))}

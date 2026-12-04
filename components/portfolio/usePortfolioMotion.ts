@@ -7,7 +7,7 @@ import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger);
 
-function animateTechStack(root: HTMLElement) {
+function animateTechStack(root: HTMLElement, sideBySide: boolean) {
   const section = root.querySelector<HTMLElement>("#stack");
   const sculpture = section?.querySelector<HTMLElement>(".stack-sculpture");
   if (!section || !sculpture) return;
@@ -16,7 +16,7 @@ function animateTechStack(root: HTMLElement) {
   const layers = sculpture.querySelectorAll<HTMLElement>(".stack-layer");
   const unfold = gsap.timeline({
     scrollTrigger: {
-      trigger: sculpture,
+      trigger: sideBySide ? section : sculpture,
       start: "top bottom",
       end: "bottom top",
       scrub: 0.45,
@@ -35,9 +35,15 @@ function animateTechStack(root: HTMLElement) {
         "--turn": `${-40 + depth * 5}deg`,
         "--tilt": "56deg",
         "--round": "17%",
-        duration: 0.42,
+        duration: sideBySide ? 0.22 : 0.42,
         ease: "power2.inOut",
       }, index * 0.025)
+      .to(layer, {
+        "--turn": `${-53 - depth * 6}deg`,
+        "--lift": `${depth * 26}%`,
+        duration: sideBySide ? 0.41 : 0.18,
+        ease: "sine.inOut",
+      }, sideBySide ? 0.3 : 0.5)
       .to(layer, {
         "--lift": `${depth * 6}%`,
         "--turn": "-100deg",
@@ -59,7 +65,7 @@ function animateTechStack(root: HTMLElement) {
       scrollTrigger: { trigger: group, start: "top 98%", end: "top 69%", scrub: 0.28 },
     })
       .from(group.querySelector("h3 span"), { scaleX: 0, duration: 0.8, ease: "power2.out" }, 0)
-      .from(group.querySelectorAll("li"), {
+      .from(group.querySelectorAll(".stack-featured li"), {
         xPercent: (index) => (1 - index) * 92,
         y: 16, opacity: 0, duration: 0.85, ease: "power3.out",
       }, 0)
@@ -68,8 +74,127 @@ function animateTechStack(root: HTMLElement) {
       }, 0)
       .from(group.querySelectorAll(".stack-name"), {
         opacity: 0, y: 7, stagger: 0.05, duration: 0.42, ease: "power2.out",
-      }, 0.22);
+      }, 0.22)
+      .from(group.querySelectorAll(".stack-more li"), {
+        opacity: 0, y: 8, stagger: 0.035, duration: 0.36, ease: "power2.out",
+      }, 0.36);
   });
+}
+
+// Keep the printed CSS version in place until the first WebGL frame is ready.
+function mountCalendar(calendar: HTMLElement, pages: HTMLElement[]) {
+  const pose = { view: 0.45, compact: 0, turns: pages.map(() => ({ turn: 0 })) };
+  const canvas = document.createElement("canvas");
+  canvas.className = "calendar-model";
+  let model: ReturnType<typeof import("./calendar-model").createCalendar> | undefined;
+  let disposed = false;
+  let frame = 0;
+  const render = () => {
+    if (!model || frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      model?.draw(pose);
+    });
+  };
+  const observer = new IntersectionObserver(async (entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    if (!canvas.getContext("webgl2", { alpha: true, antialias: true })) return;
+    try {
+      const [{ createCalendar }] = await Promise.all([import("./calendar-model"), document.fonts.ready]);
+      if (disposed) return;
+      model = createCalendar(canvas, pages);
+      model.draw(pose);
+      calendar.append(canvas);
+    } catch {
+      dispose();
+    }
+  }, { rootMargin: "500px 0px" });
+  function dispose() {
+    disposed = true;
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    canvas.removeEventListener("webglcontextlost", dispose);
+    canvas.remove();
+    model?.dispose();
+    model = undefined;
+  }
+  canvas.addEventListener("webglcontextlost", dispose);
+  observer.observe(calendar);
+  return { pose, render, dispose };
+}
+
+function animateCareerCalendar(root: HTMLElement, sideBySide: boolean, compact: boolean, motion: boolean) {
+  const section = root.querySelector<HTMLElement>("#experience");
+  const calendar = section?.querySelector<HTMLElement>(".career-calendar");
+  if (!section || !calendar) return;
+
+  const stand = calendar.querySelector(".calendar-stand");
+  const rows = section.querySelectorAll(".career-entries > li");
+  // The newest sheet is painted last, on top of the older months.
+  const pages = Array.from(calendar.querySelectorAll<HTMLElement>(".calendar-page")).reverse();
+  const { pose, render, dispose } = mountCalendar(calendar, pages);
+  if (!motion && !sideBySide) return dispose;
+
+  if (compact && motion) {
+    gsap.set(section, { attr: { "data-calendar": "compact" } });
+    gsap.timeline({
+      defaults: { duration: 1, ease: "power1.inOut" },
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: () => `+=${calendar.offsetHeight + 36}`,
+        invalidateOnRefresh: true,
+        scrub: true,
+      },
+    })
+      .fromTo(calendar, {
+        x: () => -(section.clientWidth - calendar.offsetWidth) / 2,
+        y: 0, scale: 1,
+      }, {
+        x: 0, y: () => 18 - calendar.offsetTop,
+        scale: () => 76 / calendar.offsetWidth,
+      }, 0)
+      .to(section.querySelector("h2"), { scale: 0.7 }, 0)
+      .fromTo(pages, { "--compact": 0 }, { "--compact": 1, duration: 0.35 }, 0.53)
+      .fromTo(pose, { compact: 0 }, { compact: 1, duration: 0.35, onUpdate: render }, 0.53);
+  }
+
+  if (motion) {
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: sideBySide || compact ? section : calendar,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: 0.4,
+      },
+    })
+      .fromTo(stand,
+        { rotationX: 38, rotationY: 30, rotationZ: -9, scale: 0.83, yPercent: 10 },
+        { rotationX: 9, rotationY: 13, rotationZ: -3, scale: 1, yPercent: 0, duration: 0.32, ease: "power2.out" })
+      .to(stand, { rotationX: 5, rotationY: -9, rotationZ: 2, yPercent: -3, duration: 0.68, ease: "sine.inOut" })
+      .fromTo(pose, { view: 0 }, { view: 1, duration: 1, ease: "none", onUpdate: render }, 0);
+  }
+
+  // A reversible turn always settles on a complete month, even if scrolling stops.
+  pages.slice(0, -1).forEach((page, index) => {
+    const flip = gsap.timeline({ paused: true })
+      .to(pose.turns[index], { turn: 1, duration: 1.12, ease: "sine.inOut", onUpdate: render }, 0)
+      .to(page, { rotationX: 102, duration: 0.78, ease: "power2.inOut" }, 0)
+      .to(page, { "--curl": 1, duration: 0.56, ease: "sine.in" }, 0)
+      .to(page, { autoAlpha: 0, duration: 0.14 }, 0.54);
+
+    ScrollTrigger.create({
+      trigger: sideBySide || compact ? rows[index + 1] : calendar,
+      start: () => sideBySide || compact
+        ? `top ${Math.min(window.innerHeight * 0.4, 320)}px`
+        : `top ${30 - (index + 1) * 40 / rows.length}%`,
+      end: "max",
+      onEnter: () => motion ? flip.play() : flip.progress(1),
+      onLeaveBack: () => motion ? flip.reverse() : flip.progress(0),
+    });
+  });
+  return dispose;
 }
 
 export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
@@ -80,6 +205,17 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
     const select = <T extends Element = HTMLElement>(selector: string) =>
       Array.from(element.querySelectorAll<T>(selector));
     let lenis: Lenis | undefined;
+
+    media.add({
+      all: "all",
+      sideBySide: "(min-width: 701px) and (min-height: 580px)",
+      compact: "(max-width: 700px) and (min-height: 550px)",
+      motion: "(prefers-reduced-motion: no-preference)",
+    }, (context) => {
+      const { sideBySide, compact, motion } = context.conditions!;
+      if (motion) animateTechStack(element, sideBySide);
+      return animateCareerCalendar(element, sideBySide, compact, motion);
+    }, element);
 
     media.add(
       "(prefers-reduced-motion: no-preference)",
@@ -200,8 +336,6 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
             },
           });
         });
-
-        animateTechStack(element);
 
         const marquee = element.querySelector<HTMLElement>(".marquee-track");
         if (marquee) {

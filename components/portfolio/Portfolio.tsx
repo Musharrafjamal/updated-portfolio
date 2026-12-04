@@ -412,7 +412,7 @@ export default function Portfolio() {
 
         <TechStack emblem={<Asterisk />} />
 
-        <ExperienceSection />
+        <ExperienceSection emblem={<Asterisk />} />
 
         <ContactSection />
       </main>
