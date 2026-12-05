@@ -1,18 +1,16 @@
 "use client";
 
 import {
-  ArrowUpToLine, BookOpenText, BriefcaseBusiness, FileText,
-  FolderOpen, GalleryHorizontalEnd, Github, Globe, History, Mail, MessagesSquare, UserRound,
+  ArrowUpToLine, BookOpenText, BriefcaseBusiness, Github, Globe, History,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import TechStack from "./TechStack";
 import ExperienceSection from "./ExperienceSection";
 import ContactSection from "./ContactSection";
-import PersonalBrand from "./PersonalBrand";
+import KeyboardHero from "./KeyboardHero";
 import ProjectFilm from "./ProjectFilm";
 import PortfolioImage from "./PortfolioImage";
-import { portrait } from "./portfolio-media";
 import {
   selectedProjects,
   type SelectedProject,
@@ -134,7 +132,7 @@ function ProjectDialog({
   );
 }
 
-export default function Portfolio({ intro }: { intro?: ReactNode }) {
+export default function Portfolio() {
   const root = useRef<HTMLDivElement>(null);
   const [project, setProject] = useState<SelectedProject | null>(null);
 
@@ -142,131 +140,8 @@ export default function Portfolio({ intro }: { intro?: ReactNode }) {
     <div ref={root} className="portfolio" id="top" tabIndex={-1}>
       <PortfolioMotion root={root} />
       <div className="reading-progress" aria-hidden="true" />
-      <header className="site-header">
-        <a href="#top" className="wordmark" aria-label="Musharraf Jamal, back to top">
-          <PersonalBrand />
-        </a>
-        <nav
-          id="main-navigation"
-          className="site-nav"
-          aria-label="Main navigation"
-        >
-          {[
-            { label: "Work", id: "work", Icon: FolderOpen },
-            { label: "About", id: "about", Icon: UserRound },
-            { label: "Contact", id: "contact", Icon: Mail },
-          ].map(({ label, id, Icon }) => (
-            <a
-              href={`#${id}`}
-              key={id}
-              data-nav={id}
-            >
-              <Icon size={14} aria-hidden="true" />
-              {label}
-            </a>
-          ))}
-          <a
-            href="/resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mobile-resume text-link"
-          >
-            <FileText size={15} aria-hidden="true" /> <span className="text-link-label">Résumé</span>
-          </a>
-        </nav>
-        <div className="header-right">
-          <a
-            href="/resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="header-resume text-link"
-          >
-            <FileText size={15} aria-hidden="true" /> <span className="text-link-label">Résumé</span>
-          </a>
-          <a href="#contact" className="header-contact" data-magnetic>
-            Let’s talk <MessagesSquare size={16} aria-hidden="true" />
-          </a>
-        </div>
-      </header>
-
       <main id="main-content" tabIndex={-1}>
-        {intro ?? <section
-          id="intro"
-          className="hero page-container"
-          aria-labelledby="hero-title"
-        >
-          <h1 id="hero-title" className="hero-title">
-            <span className="hero-line">
-              <span data-hero-line>Musharraf</span>
-            </span>
-            <span className="hero-line second-line">
-              <span data-hero-line>
-                Jamal<span className="name-period">.</span>
-              </span>
-              <span className="hero-asterisk-orbit" aria-hidden="true">
-                <Asterisk className="hero-asterisk" />
-              </span>
-            </span>
-          </h1>
-          <div className="hero-portrait" data-hero-portrait>
-            <div className="portrait-reveal">
-              <div className="portrait-frame">
-                {/* Compress the sunlit highlights while keeping detail in the shirt and skin. */}
-                <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
-                  <defs>
-                    <filter id="street-light" colorInterpolationFilters="sRGB">
-                      <feComponentTransfer>
-                        <feFuncR type="table" tableValues=".025 .12 .25 .397 .526 .657 .783 .883 .984" />
-                        <feFuncG type="table" tableValues=".026 .12 .247 .384 .513 .642 .763 .87 .968" />
-                        <feFuncB type="table" tableValues=".03 .12 .242 .373 .499 .622 .745 .852 .949" />
-                      </feComponentTransfer>
-                      <feColorMatrix type="saturate" values="1.06" />
-                    </filter>
-                  </defs>
-                </svg>
-                <PortfolioImage
-                  src={portrait}
-                  fallbackLabel="Musharraf Jamal"
-                  fallbackDescription="Portrait unavailable."
-                  alt="Musharraf Jamal holding roses on a sunlit street"
-                  width={portrait.width}
-                  height={portrait.height}
-                  priority
-                  unoptimized
-                />
-                <span className="portrait-label">Always building.</span>
-              </div>
-            </div>
-            <span className="portrait-note">
-              the human
-              <br />
-              behind the code{" "}
-              <svg viewBox="0 0 80 45" aria-hidden="true">
-                <path
-                  d="M2 3c20 25 43 30 65 17m-15-2 15 2-4 13"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                />
-              </svg>
-            </span>
-          </div>
-          <div className="hero-bottom" data-hero-reveal>
-            <div className="hero-intro">
-              <p>
-                Engineer by trade.
-                <br />
-                <em>Designer at heart.</em>
-              </p>
-            </div>
-            <a href="#work" className="hero-work-link text-link" data-magnetic>
-              <span className="text-link-label">Selected work</span>
-              <span className="round-arrow">
-                <GalleryHorizontalEnd size={19} aria-hidden="true" />
-              </span>
-            </a>
-          </div>
-        </section>}
+        <KeyboardHero />
 
         <section
           id="work"

@@ -1,17 +1,6 @@
-import { notFound } from "next/navigation";
-import Portfolio from "@/components/portfolio/Portfolio";
-import HeroStudy from "../HeroStudy";
+import { redirect } from "next/navigation";
 
-export const metadata = { robots: { index: false, follow: false } };
-
-export default function Preview({ params }: { params: { concept: string } }) {
-  const { concept } = params;
-  if (
-    concept !== "journal" &&
-    concept !== "cinema" &&
-    concept !== "keys" &&
-    concept !== "prints"
-  )
-    notFound();
-  return <Portfolio intro={<HeroStudy concept={concept} />} />;
+// Keep previously shared concept links pointing to the selected design.
+export default function HeroPreview() {
+  redirect("/");
 }

@@ -1,0 +1,213 @@
+.keyboard-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: clamp(60px, 9svh, 120px) 16px;
+  text-align: center;
+  view-timeline: --keyboard block;
+}
+
+.key-row {
+  display: flex;
+  gap: clamp(12px, 2vw, 34px);
+  align-items: center;
+  margin-bottom: clamp(44px, 7svh, 80px);
+  /* Flatten the links together so touch hit testing follows the tilted faces. */
+  transform: perspective(1250px) rotateX(24deg) rotateZ(-7deg);
+}
+
+.nav-key {
+  --top: #fffef5;
+  --edge: #deded1;
+  --side: #abae9e;
+  --foot: #838675;
+  position: relative;
+  width: clamp(82px, min(12vw, 20svh), 172px);
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: linear-gradient(
+    105deg,
+    var(--edge),
+    var(--side) 15% 85%,
+    var(--foot)
+  );
+  box-shadow:
+    inset 0 2px 2px #fff7,
+    inset 0 -3px 4px #0003,
+    0 3px var(--foot),
+    0 8px 7px #2d311d33,
+    0 23px 28px -7px #272d2059;
+  color: var(--ink);
+  touch-action: manipulation;
+}
+.nav-key:first-child {
+  transform: rotate(-11deg) translateY(9%);
+}
+.nav-key:nth-child(2) {
+  --top: #edffab;
+  --edge: #cfed69;
+  --side: #adc44b;
+  --foot: #77872d;
+  transform: translateY(-11%);
+}
+.nav-key:last-child {
+  --top: #4a4d45;
+  --edge: #272a24;
+  --side: #191b16;
+  --foot: #10120f;
+  color: #fffef5;
+  transform: rotate(14deg) translateY(15%);
+}
+.key-face {
+  pointer-events: none;
+  position: absolute;
+  inset: 2% 5% 13%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6%;
+  border-radius: 21%;
+  background: linear-gradient(150deg, var(--top), var(--edge));
+  box-shadow:
+    inset 1px 2px 2px #fff9,
+    inset -1px -2px 2px #0002,
+    inset 0 0 14px #fff2,
+    0 3px 4px #0002;
+  font-size: clamp(14px, 1.35vw, 21px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  transition: transform 210ms var(--ease);
+}
+.key-face svg {
+  width: 40%;
+  height: 40%;
+  stroke-width: 1.65;
+  filter: drop-shadow(0 1px 0 #fff4);
+}
+.nav-key:focus-visible {
+  outline: 3px solid #55643a;
+  outline-offset: 8px;
+}
+@media (hover: hover) {
+  .nav-key:hover .key-face {
+    transform: translateY(3%);
+  }
+  .hero-resume:hover {
+    transform: translateY(-2px);
+  }
+}
+.nav-key:active .key-face {
+  transform: translateY(11%);
+  transition-duration: 65ms;
+}
+
+.key-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(16px, 1.4vw, 22px);
+  letter-spacing: -0.035em;
+}
+.key-intro img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fff;
+  box-shadow: var(--chip-shadow);
+}
+.keyboard-hero h1 {
+  margin: 22px 0 36px;
+  font-size: clamp(46px, min(8.3vw, 13svh), 142px);
+  font-weight: 500;
+  line-height: 0.99;
+  letter-spacing: -0.075em;
+  word-spacing: 0.045em;
+}
+.keyboard-hero h1 em {
+  color: #54663b;
+  font-size: 1.07em;
+  letter-spacing: -0.045em;
+}
+.hero-resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 23px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 550;
+  color: #fffef6;
+  background: linear-gradient(#41443e, #20231f 80%);
+  box-shadow:
+    inset 0 1px 1px #fff7,
+    inset 0 -1px 1px #0009,
+    0 2px 3px #25291a22,
+    0 7px 12px -5px #25291a50;
+  transition: transform 210ms var(--ease);
+}
+.hero-resume:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 760px) {
+  .keyboard-hero {
+    min-height: min(90svh, 740px);
+  }
+  .nav-key {
+    width: min(25vw, 124px);
+  }
+  .key-intro img {
+    width: 44px;
+    height: 44px;
+  }
+  .keyboard-hero h1 {
+    font-size: 11.2vw;
+    line-height: 1.08;
+  }
+}
+@keyframes key-land {
+  from {
+    translate: 0 -40px;
+    rotate: 15deg;
+    opacity: 0;
+  }
+}
+@keyframes intro-arrive {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+}
+@keyframes keys-exit {
+  to {
+    rotate: 14deg;
+    translate: 0 -45%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-key {
+    animation: key-land 0.85s var(--ease) backwards;
+  }
+  .nav-key:nth-child(2) {
+    animation-delay: 90ms;
+  }
+  .nav-key:last-child {
+    animation-delay: 180ms;
+  }
+  .keyboard-hero h1 {
+    animation: intro-arrive 0.85s var(--ease) backwards;
+  }
+  @supports (animation-timeline: view()) {
+    .key-row {
+      animation: keys-exit linear both;
+      animation-timeline: --keyboard;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}

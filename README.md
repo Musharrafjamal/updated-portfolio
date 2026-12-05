@@ -13,7 +13,7 @@ Open http://localhost:3030. For a production preview, run `npm run build` follow
 
 ## Design and motion
 
-The page combines Manrope with Instrument Serif, warm ivory surfaces, ink typography, and a lime accent. A connected MJ monogram with a lime folded corner and personal name wordmark identify the header, with matching SVG/PNG favicons and an Apple icon. Navigation stays in normal document flow. Résumé links open the PDF in `public/resume.pdf`. GSAP and ScrollTrigger drive scroll-linked masked headings, a kinetic hero exit, an unfolding tech stack, and a marquee that responds to scroll velocity. Work history displays every role from `lib/experience.ts` in reading order, with labeled skill marks and paper tickets that ease into and out of view as you scroll. The tickets stay still with reduced motion enabled. Lenis provides smooth wheel scrolling while retaining native touch scrolling.
+The page combines Manrope with Instrument Serif, warm ivory surfaces, ink typography, and a lime accent. Three animated keycaps link to Work, About, and Contact. The résumé button below the introduction opens `public/resume.pdf`. The keys stay in normal document flow and support keyboard navigation. The work history badges, layered tech stack, and contact envelope respond to scrolling and respect reduced motion. Lenis smooths wheel scrolling while retaining native touch scrolling.
 
 Revizer leads the gallery in an asymmetric 16:9 film/content row, followed by four projects in a 2×2 grid. The complete film remains visible beside top-aligned content. Clicking the video, titles, or descriptions opens project details; separate compact play/pause and mute controls manage playback. Playback pauses offscreen, in a hidden tab, or behind any project dialog, and preserves manual pause and mute choices.
 
@@ -28,7 +28,7 @@ The Vercel project `portfolio` serves `musharrafjamal.com` from its Production e
 ## Where to edit
 
 - `components/portfolio/Portfolio.tsx`: page sections and project dialogs.
-- `components/portfolio/PersonalBrand.tsx`: reusable SVG mark and wordmark.
+- `components/portfolio/KeyboardHero.tsx` and `keyboard-hero.css` define the introduction and keycap navigation.
 - `components/portfolio/ProjectFilm.tsx`: Revizer playback and visibility behavior.
 - `app/layout.tsx`: domain, page metadata and social previews.
 - `lib/site.ts`, `app/robots.ts`, and `app/sitemap.ts`: shared site identity and crawl URLs.
