@@ -1,0 +1,737 @@
+.hero-study {
+  --grain: url("/images/paper-stock.svg") 0 0/224px 224px;
+  --olive: #54663b;
+  --settle: cubic-bezier(0.18, 0.82, 0.25, 1);
+  min-height: calc(100svh - 84px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 0 72px;
+  isolation: isolate;
+  view-timeline: --study block;
+}
+.hero-study h1 {
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.075em;
+}
+.hero-study h1 em {
+  color: var(--olive);
+  letter-spacing: -0.045em;
+}
+.hero-study img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.study-work {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 48px;
+  padding: 0 23px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 550;
+  color: #fffef6;
+  background: linear-gradient(#41443e, #20231f 80%);
+  box-shadow:
+    inset 0 1px 1px #fff7,
+    inset 0 -1px 1px #0009,
+    0 2px 3px #25291a22,
+    0 7px 12px -5px #25291a50;
+  transition:
+    transform 0.28s var(--settle),
+    box-shadow 0.28s;
+}
+.study-work:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 1px #fff7,
+    0 4px 4px #25291a22,
+    0 12px 18px -6px #25291a55;
+}
+.study-work:active {
+  transform: translateY(1px);
+}
+.study-star {
+  width: 1em;
+  height: 1em;
+}
+
+/* A cloth-bound sketchbook with a linen bookmark and a taped print. */
+.journal-desk {
+  position: relative;
+  width: min(76vw, 1130px, 137svh);
+  perspective: 1600px;
+}
+.journal-book {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 1.05%;
+  border-radius: 2.4% / 4%;
+  background: var(--grain), #687950;
+  box-shadow:
+    inset 1px 2px 2px #e2e7b6,
+    0 3px #394c32,
+    0 6px 6px #35372750,
+    2px 27px 49px -11px #38372355;
+  container-type: inline-size;
+}
+.journal-page {
+  position: relative;
+  min-width: 0;
+  min-height: 52cqw;
+  background: var(--grain), #fffdf1;
+  box-shadow:
+    0 1px #baaf92,
+    0 3px #fffdf1,
+    0 4px #b6ac93,
+    0 6px #f4efda,
+    0 8px 6px #25251677;
+}
+.journal-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5cqw 6cqw;
+  border-radius: 12px 3px 3px 12px;
+  background:
+    linear-gradient(
+      90deg,
+      #d0c8a52e,
+      transparent 5%,
+      transparent 82%,
+      #ffffff55 91%,
+      #6e644539 99%,
+      #41351d72
+    ),
+    var(--grain), #fffdf2;
+}
+.journal-copy .study-star {
+  font-size: 4cqw;
+  color: var(--olive);
+  margin-bottom: 3.5cqw;
+}
+.journal-copy h1 {
+  font-size: 8.6cqw;
+  line-height: 0.95;
+}
+.journal-copy h1 em {
+  font-size: 1.15em;
+}
+.journal-copy p {
+  font-size: clamp(17px, 2.1cqw, 24px);
+  line-height: 1.36;
+  letter-spacing: -0.04em;
+  margin: 2.4cqw 0 3cqw;
+}
+.journal-photo {
+  display: grid;
+  place-items: center;
+  border-radius: 3px 12px 12px 3px;
+  background:
+    linear-gradient(
+      90deg,
+      #483d2677,
+      #786a4730 2%,
+      transparent 14%,
+      transparent 96%,
+      #ab9b7122
+    ),
+    radial-gradient(#77734a40 0.75px, transparent 0.9px) 0 0/15px 15px,
+    var(--grain),
+    #fbf8e9;
+}
+.journal-photo figure {
+  width: 70%;
+  margin: 0;
+  background: var(--grain), #fffef7;
+  padding: 1.15cqw 1.15cqw 0;
+  transform: rotate(6deg);
+  position: relative;
+  box-shadow:
+    0 1px 2px #2224,
+    2px 9px 17px -5px #483c2855;
+}
+.journal-photo img {
+  aspect-ratio: 1;
+  height: auto;
+}
+.journal-photo figcaption {
+  text-align: center;
+  font: italic 3cqw/2.1 var(--font-serif);
+  color: #41482e;
+}
+.journal-photo figure::before {
+  content: "";
+  position: absolute;
+  top: -1.5cqw;
+  left: 29%;
+  width: 42%;
+  height: 4cqw;
+  transform: rotate(-10deg);
+  background: var(--grain), #d8ce9ebb;
+  box-shadow: 0 1px 1px #342a1820;
+  clip-path: polygon(
+    1% 0,
+    100% 0,
+    99% 15%,
+    100% 33%,
+    98% 50%,
+    100% 76%,
+    99% 100%,
+    0 100%,
+    1% 80%,
+    0 65%,
+    2% 48%,
+    0 29%
+  );
+}
+.journal-ribbon {
+  position: absolute;
+  bottom: -5cqw;
+  right: 14%;
+  width: 2.7cqw;
+  height: 6cqw;
+  background: linear-gradient(#29371b, #788651 36%), #788651;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 77%, 0 100%);
+}
+.journal-pencil {
+  position: absolute;
+  left: 105%;
+  top: 17%;
+  height: 80%;
+  width: 1.65%;
+  border-radius: 4px 4px 0 0;
+  transform: rotate(10deg);
+  background: linear-gradient(
+    90deg,
+    #263120,
+    #74835b 18%,
+    #485937 32% 67%,
+    #27301e 72%,
+    #535f40
+  );
+  box-shadow: 5px 5px 8px #2224;
+}
+.journal-pencil::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 88%;
+  background: linear-gradient(
+    90deg,
+    #817861,
+    #f7eccb,
+    #857753,
+    #d4c59f,
+    #594d3b
+  );
+  border-top: 12px solid #35372e;
+  border-radius: 4px 4px 0 0;
+}
+.journal-pencil i {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  height: 9%;
+  background:
+    linear-gradient(transparent 75%, #333 76%),
+    linear-gradient(90deg, #ba8962, #edc79b, #b07b47);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* A single photographic cover with a moving crop. */
+.study-cinema {
+  padding: 12px clamp(16px, 3.8vw, 68px) 42px;
+}
+.cinema-frame {
+  position: relative;
+  width: 100%;
+  max-width: 1700px;
+  min-height: clamp(580px, calc(100svh - 138px), 910px);
+  overflow: hidden;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  background: #24281e;
+  color: #fffcee;
+  isolation: isolate;
+}
+.cinema-photo {
+  position: absolute;
+  inset: 0 0 0 32%;
+  z-index: -2;
+}
+.cinema-photo img {
+  object-position: 50% 30%;
+}
+.cinema-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      #22261e 0%,
+      #24281e 32%,
+      #25271ee8 37%,
+      #23271d80 49%,
+      transparent 68%
+    ),
+    linear-gradient(transparent 70%, #211e1738);
+}
+.cinema-copy {
+  padding: 5% 6%;
+}
+.cinema-copy .study-star {
+  font-size: clamp(38px, 4vw, 70px);
+  color: #d6ed88;
+  margin-bottom: 3vw;
+}
+.cinema-copy h1 {
+  font-size: clamp(74px, 9.5vw, 164px);
+  line-height: 0.9;
+}
+.cinema-copy h1 em {
+  font-size: 1.13em;
+  color: #e0edb1;
+}
+.cinema-copy p {
+  font-size: clamp(17px, 1.5vw, 25px);
+  letter-spacing: -0.035em;
+  margin: 2.6vw 0 2vw;
+}
+.cinema-copy .study-work {
+  background: linear-gradient(#fffef5, #eae8d9);
+  color: #20231f;
+}
+
+/* Sculpted keycaps. The top faces travel independently of the bases. */
+.study-keys {
+  text-align: center;
+  perspective: 1250px;
+}
+.key-row {
+  display: flex;
+  gap: clamp(12px, 2vw, 34px);
+  align-items: center;
+  margin-bottom: clamp(40px, 6vh, 68px);
+  transform: rotateX(24deg) rotateZ(-7deg);
+  transform-style: preserve-3d;
+}
+.study-key {
+  --top: #fffef5;
+  --edge: #deded1;
+  --side: #abae9e;
+  --foot: #838675;
+  width: clamp(90px, 11vw, 164px);
+  aspect-ratio: 1;
+  border-radius: 22%;
+  padding: 5% 0 0;
+  position: relative;
+  background: linear-gradient(
+    105deg,
+    var(--edge),
+    var(--side) 15% 85%,
+    var(--foot)
+  );
+  box-shadow:
+    inset 0 2px 2px #fff7,
+    inset 0 -3px 4px #0003,
+    0 3px var(--foot),
+    0 8px 7px #2d311d33,
+    0 23px 28px -7px #272d2059;
+}
+.study-key:first-child {
+  transform: rotate(-11deg) translateY(9%);
+}
+.study-key:nth-child(2) {
+  --top: #edffab;
+  --edge: #cfed69;
+  --side: #adc44b;
+  --foot: #77872d;
+  transform: translateY(-11%);
+}
+.study-key:last-child {
+  --top: #4a4d45;
+  --edge: #272a24;
+  --side: #191b16;
+  --foot: #10120f;
+  color: white;
+  transform: rotate(14deg) translateY(15%);
+}
+.study-key span {
+  position: absolute;
+  inset: 2% 5% 13%;
+  display: grid;
+  place-items: center;
+  border-radius: 21%;
+  background: linear-gradient(150deg, var(--top), var(--edge));
+  box-shadow:
+    inset 1px 2px 2px #fff9,
+    inset -1px -2px 2px #0002,
+    inset 0 0 14px #fff2,
+    0 3px 4px #0002;
+  transition: transform 0.25s var(--settle);
+}
+.study-key:hover span {
+  transform: translateY(8%);
+}
+.study-key svg {
+  width: 48%;
+  height: 48%;
+  stroke-width: 1.55;
+  filter: drop-shadow(0 1px 0 #fff4);
+}
+.key-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(16px, 1.4vw, 22px);
+  letter-spacing: -0.035em;
+}
+.key-intro img {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-position: center 25%;
+  border: 2px solid #fff;
+  box-shadow: var(--chip-shadow);
+}
+.study-keys h1 {
+  word-spacing: .045em;
+  font-size: clamp(46px, min(8.3vw, 13svh), 142px);
+  margin: 22px 0 34px;
+}
+.study-keys h1 em {
+  font-size: 1.07em;
+}
+
+/* A fan of prints drawn from the actual project archive. */
+.study-prints {
+  text-align: center;
+}
+.study-prints h1 {
+  word-spacing: .055em;
+  font-size: clamp(60px, min(10vw, 16svh), 168px);
+}
+.study-prints p {
+  font-size: clamp(16px, 1.55vw, 24px);
+  letter-spacing: -0.035em;
+  margin: 18px 0 0;
+}
+.print-fan {
+  width: min(86vw, 1100px, 124svh);
+  aspect-ratio: 3.18;
+  position: relative;
+  margin: clamp(35px, 5vh, 62px) 0 clamp(50px, 8vh, 90px);
+  perspective: 1300px;
+}
+.print {
+  position: absolute;
+  width: 26%;
+  height: 100%;
+  margin: 0;
+  left: 37%;
+  top: 0;
+  padding: 0.7%;
+  background: var(--grain), #fffef4;
+  border-radius: 5px;
+  box-shadow:
+    0 2px 3px #24261a33,
+    0 14px 28px -7px #23241655;
+  transform: translate(var(--x), var(--y)) rotate(var(--r));
+  transform-origin: 50% 90%;
+}
+.print img {
+  border-radius: 2px;
+}
+.print-0 {
+  --x: -132%;
+  --y: 13%;
+  --r: -15deg;
+}
+.print-1 {
+  --x: -67%;
+  --y: 4%;
+  --r: -8deg;
+  z-index: 1;
+}
+.print-2 {
+  --x: 0%;
+  --y: 0%;
+  --r: 0deg;
+  z-index: 2;
+}
+.print-3 {
+  --x: 67%;
+  --y: 4%;
+  --r: 8deg;
+  z-index: 1;
+}
+.print-4 {
+  --x: 132%;
+  --y: 13%;
+  --r: 15deg;
+}
+@media (max-width: 760px) {
+  .hero-study {
+    min-height: auto;
+    padding: 44px 0 64px;
+  }
+  .journal-desk {
+    width: 86vw;
+  }
+  .journal-book {
+    display: flex;
+    flex-direction: column;
+    padding: 2%;
+    border-radius: 14px;
+  }
+  .journal-page {
+    min-height: 0;
+  }
+  .journal-copy {
+    padding: 9cqw 8cqw 6cqw;
+    border-radius: 9px 9px 0 0;
+    background: var(--grain), #fffdf2;
+    box-shadow: none;
+  }
+  .journal-copy .study-star {
+    position: absolute;
+    right: 9%;
+    top: 12%;
+    font-size: 8cqw;
+  }
+  .journal-copy h1 {
+    font-size: 14cqw;
+  }
+  .journal-copy p {
+    margin: 4cqw 0 5cqw;
+  }
+  .journal-photo {
+    border-radius: 0 0 9px 9px;
+    padding: 4cqw 0 9cqw;
+    background:
+      radial-gradient(#77734a30 0.75px, transparent 0.9px) 0 0/14px 14px,
+      var(--grain),
+      #fffdf2;
+  }
+  .journal-photo figure {
+    width: 68%;
+    padding: 2cqw 2cqw 0;
+  }
+  .journal-photo img {
+    aspect-ratio: 1.25;
+    object-position: center 25%;
+  }
+  .journal-photo figcaption {
+    font-size: 6cqw;
+  }
+  .journal-photo figure::before {
+    height: 7cqw;
+    top: -3cqw;
+  }
+  .journal-ribbon {
+    height: 11cqw;
+    width: 5cqw;
+    bottom: -8cqw;
+  }
+  .journal-pencil {
+    display: none;
+  }
+  .study-cinema {
+    padding: 10px 16px 32px;
+  }
+  .cinema-frame {
+    min-height: clamp(560px, 76svh, 770px);
+    align-items: end;
+    border-radius: 16px;
+  }
+  .cinema-photo {
+    inset: 0 0 17%;
+  }
+  .cinema-photo img {
+    object-position: 45% 20%;
+  }
+  .cinema-frame::before {
+    background: linear-gradient(
+      transparent 27%,
+      #22261e44 43%,
+      #22261ef7 78%,
+      #22261e 83%
+    );
+  }
+  .cinema-copy {
+    padding: 8%;
+  }
+  .cinema-copy .study-star {
+    display: none;
+  }
+  .cinema-copy h1 {
+    font-size: clamp(52px, 14vw, 92px);
+  }
+  .cinema-copy p {
+    margin: 20px 0;
+    font-size: 15px;
+  }
+  .study-keys,
+  .study-prints {
+    min-height: min(76svh, 720px);
+  }
+  .study-key {
+    width: 22vw;
+  }
+  .key-row {
+    margin: 12px 0 45px;
+  }
+  .study-keys h1 {
+    font-size: 11.2vw;
+    line-height: 1.08;
+  }
+  .study-prints h1 {
+    font-size: 18vw;
+    line-height: 0.93;
+  }
+  .study-prints h1 em {
+    display: block;
+    font-size: 1.14em;
+  }
+  .study-prints p {
+    font-size: 15px;
+  }
+  .print-fan {
+    width: 100vw;
+    aspect-ratio: 1.82;
+    margin: 36px 0 48px;
+  }
+  .print {
+    width: 43%;
+    left: 28.5%;
+    padding: 1.3%;
+  }
+  .print-1 {
+    --x: -68%;
+  }
+  .print-3 {
+    --x: 68%;
+  }
+}
+@keyframes book-settle {
+  from {
+    transform: rotateX(21deg) rotateZ(-5deg) translateY(34px);
+    opacity: 0;
+  }
+}
+@keyframes page-open {
+  from {
+    transform: rotateY(-68deg);
+  }
+}
+@keyframes photo-develop {
+  from {
+    transform: scale(1.13);
+    opacity: 0.3;
+  }
+}
+@keyframes type-arrive {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes key-land {
+  from {
+    translate: 0 -45px;
+    rotate: 18deg;
+    opacity: 0;
+  }
+}
+@keyframes spread-prints {
+  from {
+    transform: translate(0, 4%) rotate(0);
+  }
+}
+@keyframes book-exit {
+  to {
+    rotate: -5deg;
+    translate: 0 -9%;
+  }
+}
+@keyframes lens-exit {
+  to {
+    scale: 1.12;
+    translate: 0 8%;
+  }
+}
+@keyframes keys-exit {
+  to {
+    rotate: 14deg;
+    translate: 0 -45%;
+  }
+}
+@keyframes prints-exit {
+  to {
+    translate: calc(var(--x) * 0.32) 12%;
+    rotate: var(--r);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journal-book {
+    animation: book-settle 1.05s var(--settle) both;
+  }
+  .journal-photo {
+    transform-origin: left;
+    animation: page-open 1.15s var(--settle) both;
+  }
+  .cinema-photo img {
+    animation: photo-develop 1.5s var(--settle) both;
+  }
+  .cinema-copy,
+  .study-keys h1,
+  .study-prints h1 {
+    animation: type-arrive 0.85s var(--settle) both;
+  }
+  .study-key {
+    animation: key-land 0.85s var(--settle) both;
+  }
+  .study-key:nth-child(2) {
+    animation-delay: 90ms;
+  }
+  .study-key:nth-child(3) {
+    animation-delay: 180ms;
+  }
+  .print {
+    animation: spread-prints 1.1s 0.1s var(--settle) both;
+  }
+  @supports (animation-timeline: view()) {
+    .journal-desk,
+    .cinema-photo,
+    .key-row {
+      animation: book-exit linear both;
+      animation-timeline: --study;
+      animation-range: exit 0% exit 100%;
+    }
+    .cinema-photo {
+      animation-name: lens-exit;
+    }
+    .key-row {
+      animation-name: keys-exit;
+    }
+    .print {
+      animation:
+        spread-prints 1.1s 0.1s var(--settle) both,
+        prints-exit linear both;
+      animation-timeline: auto, --study;
+      animation-range:
+        normal,
+        exit 0% exit 100%;
+    }
+  }
+}

@@ -5,7 +5,7 @@ import {
   FolderOpen, GalleryHorizontalEnd, Github, Globe, History, Mail, MessagesSquare, UserRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import TechStack from "./TechStack";
 import ExperienceSection from "./ExperienceSection";
 import ContactSection from "./ContactSection";
@@ -134,7 +134,7 @@ function ProjectDialog({
   );
 }
 
-export default function Portfolio() {
+export default function Portfolio({ intro }: { intro?: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const [project, setProject] = useState<SelectedProject | null>(null);
 
@@ -190,7 +190,7 @@ export default function Portfolio() {
       </header>
 
       <main id="main-content" tabIndex={-1}>
-        <section
+        {intro ?? <section
           id="intro"
           className="hero page-container"
           aria-labelledby="hero-title"
@@ -266,7 +266,7 @@ export default function Portfolio() {
               </span>
             </a>
           </div>
-        </section>
+        </section>}
 
         <section
           id="work"

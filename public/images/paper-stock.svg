@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 384 384">
+  <!-- Tileable pulp, fine tooth and a few longer strands in the stock. -->
+  <defs>
+    <filter id="paper" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".36 .48" numOctaves="3" stitchTiles="stitch" result="grain"/>
+      <feDiffuseLighting in="grain" surfaceScale="1" diffuseConstant="1" lighting-color="white" result="relief">
+        <feDistantLight azimuth="225" elevation="44"/>
+      </feDiffuseLighting>
+      <feTurbulence type="fractalNoise" baseFrequency=".042 .078" numOctaves="4" seed="7" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComposite in2="relief" operator="arithmetic" k2=".55" k3=".75" k4="-.23"/>
+      <feColorMatrix values="0 0 0 0 .22  0 0 0 0 .18  0 0 0 0 .10  -1.35 0 0 0 .81"/>
+    </filter>
+    <g id="fibres" fill="none" stroke-linecap="round">
+      <path d="M9 14l2 1m20 14q3-1 5-4m52 7 1 2m-52 36 3 1m32 8 4-2M14 94l1-3m46-48 1 1m-9-37 3 1m39 50-2 3m-69-9 1 1m34 37 3-1"/>
+      <path stroke-width=".5" d="M15 40q4-2 7-2m34 22 2-4m13-45 4 4M3 77l4 1m42-42 2 1m35 51-5-2m-55-5 4 3m46-31 5 1"/>
+    </g>
+    <pattern id="threads" width="192" height="192" patternUnits="userSpaceOnUse">
+      <g stroke="#625538" opacity=".34">
+        <use href="#fibres"/><use href="#fibres" transform="translate(192 192) rotate(180)"/>
+      </g>
+      <g stroke="#fffef1" opacity=".64">
+        <use href="#fibres" transform="translate(192 0) rotate(90)"/>
+        <use href="#fibres" transform="translate(0 192) rotate(-90)"/>
+      </g>
+    </pattern>
+  </defs>
+  <path filter="url(#paper)" opacity=".34" d="M0 0h384v384H0z"/>
+  <path fill="url(#threads)" d="M0 0h384v384H0z"/>
+</svg>

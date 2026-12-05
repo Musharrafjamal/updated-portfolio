@@ -18,7 +18,7 @@ function CareerBadge() {
                 alt=""
                 unoptimized
                 style={{
-                    filter: `grayscale(1) contrast(${contrast}) brightness(${1 + lift * .35})`,
+                  filter: `contrast(${contrast}) brightness(${1 + lift * .35})`,
                   width: `${100 * photo.width / width}%`,
                   left: `${-100 * x / width}%`,
                   top: `${-100 * y * photoRatio / width}%`,

@@ -1224,7 +1224,7 @@ img {
 }
 /* Raised faces use the control's own color beneath a shared highlight. */
 :is(.header-contact, .round-arrow, .project-open, .film-control,
-    .dialog-close, .pill-button, .contact-talk-button, .contact-copy-button, .contact-submit-button) {
+    .dialog-close, .pill-button, .contact-copy-button, .contact-submit-button) {
   --control-face: linear-gradient(180deg, var(--control-glint, #ffffff73), transparent 80%);
   --control-shadow: inset 0 1px 1px var(--control-rim, #ffffffd9), inset 0 -1px 1px #41463224,
     0 2px 3px #34392c17, 0 5px 10px -5px #34392c35;
@@ -1237,7 +1237,7 @@ img {
 }
 .hero-work-link:active .round-arrow,
 .project-caption:has(.project-content-trigger:active) .project-open,
-:is(.header-contact, .film-control, .dialog-close, .pill-button, .contact-talk-button,
+:is(.header-contact, .film-control, .dialog-close, .pill-button,
     .contact-copy-button, .contact-submit-button):active:not(:disabled),
 .site-nav:has(a:active)::before {
   box-shadow: var(--control-pressed);

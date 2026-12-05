@@ -1,31 +1,49 @@
 "use client";
 
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type MouseEvent,
-} from "react";
-import { Check, Copy, Github, Instagram, Linkedin, Loader2, Mail, MailOpen, MessagesSquare, Send, Twitter } from "lucide-react";
+  Check,
+  Copy,
+  Github,
+  Instagram,
+  Inbox,
+  Linkedin,
+  Loader2,
+  MailOpen,
+  Send,
+  Twitter,
+} from "lucide-react";
 import { sendEmail, type EmailFailureCode } from "@/app/actions/send-email";
+import { Postage } from "./ContactArt";
+import { useEnvelope, type MailStatus } from "./useEnvelope";
 import "./contact.css";
 
 const emailAddress = "musharrafjamal08@gmail.com";
 const socialLinks = [
-  { label: "LinkedIn", Icon: Linkedin, href: "https://linkedin.com/in/musharrafjamal8" },
+  {
+    label: "LinkedIn",
+    Icon: Linkedin,
+    href: "https://linkedin.com/in/musharrafjamal8",
+  },
   { label: "GitHub", Icon: Github, href: "https://github.com/musharrafjamal" },
-  { label: "X / Twitter", Icon: Twitter, href: "https://x.com/musharrafJamal8" },
-  { label: "Instagram", Icon: Instagram, href: "https://www.instagram.com/musharraf_codeverse" },
+  {
+    label: "X / Twitter",
+    Icon: Twitter,
+    href: "https://x.com/musharrafJamal8",
+  },
+  {
+    label: "Instagram",
+    Icon: Instagram,
+    href: "https://www.instagram.com/musharraf_codeverse",
+  },
 ];
 
-type FormStatus = "idle" | "sending" | "success" | "error";
 type FieldErrors = { email?: string; message?: string };
 
 export default function ContactSection() {
   const [formData, setFormData] = useState({ email: "", message: "" });
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [status, setStatus] = useState<FormStatus>("idle");
+  const [status, setStatus] = useState<MailStatus>("idle");
   const [responseMessage, setResponseMessage] = useState("");
   const [errorCode, setErrorCode] = useState<EmailFailureCode | null>(null);
   const [copyStatus, setCopyStatus] = useState<
@@ -34,7 +52,18 @@ export default function ContactSection() {
   const [slowSubmission, setSlowSubmission] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
-  const formPanelRef = useRef<HTMLDivElement>(null);
+
+  const busy = status === "sending" || status === "accepted";
+  const receiptRef = useRef<HTMLButtonElement>(null);
+  const stage = useEnvelope(status, () => {
+    setStatus("success");
+    setFormData({ email: "", message: "" });
+  });
+  useEffect(() => {
+    if (status === "success")
+      receiptRef.current?.focus({ preventScroll: true });
+  }, [status]);
+
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -50,17 +79,6 @@ export default function ContactSection() {
     },
     [],
   );
-
-  function focusForm(event: MouseEvent<HTMLButtonElement>) {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    emailRef.current?.focus({ preventScroll: true });
-    formPanelRef.current?.scrollIntoView({
-      block: "start",
-      behavior: prefersReducedMotion || event.detail === 0 ? "auto" : "smooth",
-    });
-  }
 
   async function copyEmail() {
     if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
@@ -85,7 +103,7 @@ export default function ContactSection() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (status === "sending") return;
+    if (busy || status === "success") return;
 
     const email = formData.email.trim();
     const message = formData.message.trim();
@@ -118,8 +136,7 @@ export default function ContactSection() {
     try {
       const result = await sendEmail({ email, message });
       if (result.success) {
-        setStatus("success");
-        setFormData({ email: "", message: "" });
+        setStatus("accepted");
       } else {
         setStatus("error");
         setResponseMessage(result.message);
@@ -134,141 +151,80 @@ export default function ContactSection() {
     }
   }
 
+  const address = (
+    <div className="contact-email-group">
+      <span className="contact-small-label">Deliver to</span>
+      <em className="recipient">Musharraf Jamal</em>
+      <div className="contact-email-row">
+        <a
+          href={`mailto:${emailAddress}`}
+          className="contact-email-link text-link"
+        >
+          <span className="text-link-label">{emailAddress}</span>
+        </a>
+        <button
+          type="button"
+          className="contact-copy-button"
+          onClick={copyEmail}
+          aria-label={
+            copyStatus === "copied"
+              ? "Email address copied"
+              : "Copy email address"
+          }
+          title={copyStatus === "copied" ? "Copied!" : "Copy email address"}
+        >
+          {copyStatus === "copied" ? (
+            <Check size={16} aria-hidden="true" />
+          ) : (
+            <Copy size={16} aria-hidden="true" />
+          )}
+        </button>
+      </div>
+      <span className="contact-copy-status" aria-live="polite">
+        {copyStatus === "copied"
+          ? "Copied to clipboard."
+          : copyStatus === "unavailable"
+            ? "Select the email address to copy it."
+            : ""}
+      </span>
+    </div>
+  );
+
   return (
     <section
       id="contact"
+      data-delivery={status}
       tabIndex={-1}
       className="portfolio-contact"
       aria-labelledby="contact-heading"
     >
       <div className="contact-shell">
-        <div className="contact-section-meta" data-reveal>
-          <span>
-            <span className="contact-meta-dot" /> Contact
-          </span>
-          <span className="contact-meta-index">04 / GET IN TOUCH</span>
-        </div>
-
-        <div className="contact-heading-row">
-          <h2
-            id="contact-heading"
-            aria-label="Have something in mind?"
-            data-contact-heading
-            data-motion-heading
-          >
-            <span className="motion-line">
-              <span data-contact-line>Have something</span>
-            </span>
-            <span className="motion-line">
-              <span data-contact-line>
-                in mind<span className="contact-heading-dot">?</span>
-              </span>
-            </span>
+        <header className="compose-heading">
+          <span className="eyebrow">04 / Contact</span>
+          <h2 id="contact-heading">
+            Drop me <em>a line.</em>
           </h2>
-          <button
-            type="button"
-            className="contact-talk-button"
-            aria-controls="contact-form-panel"
-            aria-label="Let’s talk — go to the contact form"
-            onClick={focusForm}
-            data-magnetic
-            data-contact-cta
-            data-cursor="Let's talk"
-          >
-            <MessagesSquare aria-hidden="true" className="contact-talk-icon" />
-            <span>Let’s talk</span>
-            <span
-              className="contact-talk-orbit"
-              data-contact-orbit
-              aria-hidden="true"
-            />
-          </button>
-        </div>
-
-        <div className="contact-body-grid" data-contact-body>
-          <div className="contact-conversation-row" data-contact-intro>
-            <h3 className="contact-invitation">Say hello.</h3>
-            <div className="contact-email-group">
-              <span className="contact-small-label">EMAIL</span>
-              <div className="contact-email-row">
-                <a
-                  href={`mailto:${emailAddress}`}
-                  className="contact-email-link text-link"
-                >
-                  <span className="text-link-label">{emailAddress}</span>
-                </a>
-                <button
-                  type="button"
-                  className="contact-copy-button"
-                  onClick={copyEmail}
-                  aria-label={
-                    copyStatus === "copied"
-                      ? "Email address copied"
-                      : "Copy email address"
-                  }
-                  title={
-                    copyStatus === "copied" ? "Copied!" : "Copy email address"
-                  }
-                >
-                  {copyStatus === "copied" ? (
-                    <Check size={16} aria-hidden="true" />
-                  ) : (
-                    <Copy size={16} aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-              <span className="contact-copy-status" aria-live="polite">
-                {copyStatus === "copied"
-                  ? "Copied to clipboard."
-                  : copyStatus === "unavailable"
-                    ? "Select the email address to copy it."
-                    : ""}
-              </span>
+        </header>
+        <div className="postcard-envelope" ref={stage}>
+          <div className="mail-piece">
+            <div className="mail-layer mail-back" aria-hidden="true" />
+            <div className="mail-layer mail-pocket" aria-hidden="true">
+              <span />
             </div>
-          </div>
-
-          <div
-            id="contact-form-panel"
-            className="contact-form-panel"
-            ref={formPanelRef}
-            data-contact-form
-          >
-            <div className="contact-form-panel-inner">
-              <div className="contact-form-heading">
-                <div>
-                  <h3 id="contact-form-title">Send a message.</h3>
-                </div>
-                <Mail aria-hidden="true" />
+            <div className="mail-layer mail-lid" aria-hidden="true">
+              <div className="mail-flap">
+                <span className="mail-seal">✳</span>
               </div>
-              {status === "success" && (
-                <div
-                  className="contact-success"
-                  role="status"
-                  aria-live="polite"
-                >
-                  <span className="contact-success-icon">
-                    <Check size={28} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h4>Message received.</h4>
-                    <p>I’ll get back to you by email.</p>
-                  </div>
-                </div>
-              )}
+            </div>
+            <div id="contact-form-panel" className="contact-form-panel">
               <form
                 onSubmit={handleSubmit}
                 noValidate
                 aria-label="Send Musharraf a message"
-                aria-busy={status === "sending"}
+                aria-busy={busy}
               >
-                <fieldset
-                  disabled={status === "sending"}
-                  className="contact-form-fields"
-                >
-                  <div
-                    className="contact-field contact-email-field"
-                    data-contact-field
-                  >
+                <fieldset disabled={busy} className="contact-form-fields">
+                  <div className="contact-field contact-email-field">
                     <label htmlFor="contact-email">
                       Your email <span>*</span>
                     </label>
@@ -301,10 +257,7 @@ export default function ContactSection() {
                       </p>
                     )}
                   </div>
-                  <div
-                    className="contact-field contact-message-field"
-                    data-contact-field
-                  >
+                  <div className="contact-field contact-message-field">
                     <label htmlFor="contact-message">
                       Message <span>*</span>
                     </label>
@@ -341,14 +294,14 @@ export default function ContactSection() {
                       </span>
                     </div>
                   </div>
-                  <div className="contact-submit-row" data-contact-field>
+                  <div className="postcard-address">
+                    <Postage />
+                    {address}
+                  </div>
+                  <div className="contact-submit-row">
                     <button type="submit" className="contact-submit-button">
-                      <span>
-                        {status === "sending"
-                          ? "Sending message"
-                          : "Send message"}
-                      </span>
-                      {status === "sending" ? (
+                      <span>{busy ? "Sending message" : "Send message"}</span>
+                      {busy ? (
                         <Loader2
                           size={19}
                           className="contact-loading-icon"
@@ -360,11 +313,6 @@ export default function ContactSection() {
                     </button>
                   </div>
                 </fieldset>
-                {status === "sending" && slowSubmission && (
-                  <p className="contact-slow-message" role="status">
-                    Taking a little longer. Please keep this tab open.
-                  </p>
-                )}
                 {status === "error" && (
                   <div className="contact-delivery-error">
                     <p className="contact-response-error" role="alert">
@@ -396,6 +344,39 @@ export default function ContactSection() {
                 )}
               </form>
             </div>
+          </div>
+          <div className="mail-destination" aria-hidden="true">
+            <Inbox strokeWidth={1.5} />
+            <em>Musharraf Jamal</em>
+          </div>
+          <div className="mail-feedback" role="status" aria-live="polite">
+            {busy && (
+              <p className="mail-progress">
+                {status === "accepted"
+                  ? "Sending to Musharraf…"
+                  : slowSubmission
+                    ? "Still sending. Please keep this tab open."
+                    : "Sending your message…"}
+              </p>
+            )}
+            {status === "success" && (
+              <div className="mail-receipt">
+                <span className="contact-success-icon">
+                  <Check aria-hidden="true" />
+                </span>
+                <h3>
+                  Sent to <em>Musharraf.</em>
+                </h3>
+                <p>I’ll get back to you by email.</p>
+                <button
+                  type="button"
+                  ref={receiptRef}
+                  onClick={() => setStatus("idle")}
+                >
+                  Write another message
+                </button>
+              </div>
+            )}
           </div>
         </div>
 

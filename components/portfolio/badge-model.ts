@@ -51,7 +51,7 @@ function printPortrait(
   c.roundRect(left, top, width, width / photoRatio, 22);
   c.clip();
   c.imageSmoothingQuality = "high";
-  c.filter = `grayscale(1) contrast(${contrast})`;
+  c.filter = `contrast(${contrast})`;
   c.drawImage(portrait, x, y, crop, crop / photoRatio, left, top, width, width / photoRatio);
   // Dodge the face and gently hold back bright backgrounds on the printed copy.
   c.filter = "none";

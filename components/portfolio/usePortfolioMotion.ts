@@ -319,7 +319,7 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
           });
         }
 
-        if (performance.now() < 2500 && window.scrollY < 80)
+        if (element.querySelector(".hero") && performance.now() < 2500 && window.scrollY < 80)
           gsap
             .timeline({ defaults: { ease: "power4.out" } })
             .from(
@@ -442,33 +442,6 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
               start: "top bottom",
               end: "bottom top",
               scrub: 1,
-            },
-          });
-        }
-
-        // Contact stays usable throughout its entrance; only its framing moves.
-        const contact = element.querySelector<HTMLElement>("#contact");
-        if (contact) {
-          gsap.from(".contact-talk-button", {
-            rotation: -100,
-            scale: 0.65,
-            duration: 1.3,
-            ease: "back.out(1.2)",
-            scrollTrigger: {
-              trigger: ".contact-heading-row",
-              start: "top 86%",
-              toggleActions: "play none none reverse",
-            },
-          });
-          gsap.from("[data-contact-field]", {
-            y: 55,
-            duration: 1,
-            stagger: 0.13,
-            ease: "power4.out",
-            scrollTrigger: {
-              trigger: ".contact-form-panel",
-              start: "top 89%",
-              toggleActions: "play none none reverse",
             },
           });
         }
@@ -610,42 +583,44 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
       (context) => {
         if (!context.conditions?.motion) return;
         const wide = context.conditions.wide;
-        const heroExit = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: ".hero",
-            start: "top top",
-            end: "bottom top",
-            scrub: wide ? 1.2 : 0.8,
-          },
-        });
-        heroExit
-          .to(
-            ".hero-line:first-child",
-            { xPercent: wide ? -15 : -9, y: wide ? -60 : 0 },
-            0,
-          )
-          .to(
-            ".hero-line.second-line",
-            { xPercent: wide ? 18 : 9, y: wide ? -20 : 0 },
-            0,
-          )
-          .to(
-            ".hero-portrait",
-            {
-              y: wide ? -185 : -65,
-              rotation: wide ? -12 : -6,
-              scale: wide ? 0.86 : 1,
+        if (element.querySelector(".hero")) {
+          const heroExit = gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: ".hero",
+              start: "top top",
+              end: "bottom top",
+              scrub: wide ? 1.2 : 0.8,
             },
-            0,
-          )
-          .to(
-            ".hero-asterisk-orbit",
-            { rotation: wide ? 210 : 150, scale: wide ? 0.65 : 1 },
-            0,
-          );
+          });
+          heroExit
+            .to(
+              ".hero-line:first-child",
+              { xPercent: wide ? -15 : -9, y: wide ? -60 : 0 },
+              0,
+            )
+            .to(
+              ".hero-line.second-line",
+              { xPercent: wide ? 18 : 9, y: wide ? -20 : 0 },
+              0,
+            )
+            .to(
+              ".hero-portrait",
+              {
+                y: wide ? -185 : -65,
+                rotation: wide ? -12 : -6,
+                scale: wide ? 0.86 : 1,
+              },
+              0,
+            )
+            .to(
+              ".hero-asterisk-orbit",
+              { rotation: wide ? 210 : 150, scale: wide ? 0.65 : 1 },
+              0,
+            );
+          if (wide) heroExit.to(".hero-bottom", { yPercent: -70 }, 0);
+        }
         if (wide) {
-          heroExit.to(".hero-bottom", { yPercent: -70 }, 0);
           select<HTMLElement>("[data-motion-heading]").forEach(
             (heading, index) => {
               gsap.fromTo(
@@ -673,31 +648,33 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
       "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
       () => {
         const remove: (() => void)[] = [];
-        const portrait = element.querySelector<HTMLElement>(".portrait-frame")!;
-        gsap.set(portrait, { transformPerspective: 900 });
-        const portraitX = gsap.quickTo(portrait, "rotationX", {
-          duration: 0.65,
-          ease: "power3.out",
-        });
-        const portraitY = gsap.quickTo(portrait, "rotationY", {
-          duration: 0.65,
-          ease: "power3.out",
-        });
-        const tiltPortrait = (event: PointerEvent) => {
-          const bounds = portrait.getBoundingClientRect();
-          portraitX((0.5 - (event.clientY - bounds.top) / bounds.height) * 9);
-          portraitY(((event.clientX - bounds.left) / bounds.width - 0.5) * 9);
-        };
-        const resetPortrait = () => {
-          portraitX(0);
-          portraitY(0);
-        };
-        portrait.addEventListener("pointermove", tiltPortrait);
-        portrait.addEventListener("pointerleave", resetPortrait);
-        remove.push(() => {
-          portrait.removeEventListener("pointermove", tiltPortrait);
-          portrait.removeEventListener("pointerleave", resetPortrait);
-        });
+        const portrait = element.querySelector<HTMLElement>(".portrait-frame");
+        if (portrait) {
+          gsap.set(portrait, { transformPerspective: 900 });
+          const portraitX = gsap.quickTo(portrait, "rotationX", {
+            duration: 0.65,
+            ease: "power3.out",
+          });
+          const portraitY = gsap.quickTo(portrait, "rotationY", {
+            duration: 0.65,
+            ease: "power3.out",
+          });
+          const tiltPortrait = (event: PointerEvent) => {
+            const bounds = portrait.getBoundingClientRect();
+            portraitX((0.5 - (event.clientY - bounds.top) / bounds.height) * 9);
+            portraitY(((event.clientX - bounds.left) / bounds.width - 0.5) * 9);
+          };
+          const resetPortrait = () => {
+            portraitX(0);
+            portraitY(0);
+          };
+          portrait.addEventListener("pointermove", tiltPortrait);
+          portrait.addEventListener("pointerleave", resetPortrait);
+          remove.push(() => {
+            portrait.removeEventListener("pointermove", tiltPortrait);
+            portrait.removeEventListener("pointerleave", resetPortrait);
+          });
+        }
         select<HTMLElement>("[data-magnetic]").forEach((item) => {
           const xTo = gsap.quickTo(item, "x", {
             duration: 0.45,
