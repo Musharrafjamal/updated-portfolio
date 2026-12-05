@@ -1,60 +1,47 @@
-import type { ReactNode } from "react";
+import Image from "next/image";
 import { experience } from "@/lib/experience";
+import { badgePortraits, photoRatio } from "./badge-portraits";
 import ToolMark from "./ToolMark";
 import "./experience.css";
 
-const months = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-
-function CalendarPage({ period }: { period: string }) {
-  const [shortMonth, year] = period.split(" ");
-  const month = months.findIndex((name) => name.startsWith(shortMonth));
-  const firstWeekday = (new Date(Date.UTC(Number(year), month, 1)).getUTCDay() + 6) % 7;
-  const days = new Date(Date.UTC(Number(year), month + 1, 0)).getUTCDate();
-
+function CareerBadge() {
   return (
-    <div className="calendar-page" data-date={`${shortMonth}\n${year}`}>
-      <div className="calendar-month">
-        <em>{months[month]}</em>
-        <span>{year}</span>
-      </div>
-      <div className="calendar-grid">
-        {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((day) => <b key={day}>{day}</b>)}
-        {Array.from({ length: days }, (_, index) => (
-          <span key={index} style={index === 0 ? { gridColumnStart: firstWeekday + 1 } : undefined}>
-            {index + 1}
-          </span>
-        ))}
-      </div>
+    <div className="career-badge" aria-hidden="true">
+      {experience.map((job) => {
+        const { photo, x, y, width, contrast, lift } = badgePortraits[job.id];
+        return (
+          <div className="badge-print" key={job.id}>
+            <em>{job.company}</em>
+            <div className="badge-photo">
+              <Image
+                src={photo}
+                alt=""
+                unoptimized
+                style={{
+                    filter: `grayscale(1) contrast(${contrast}) brightness(${1 + lift * .35})`,
+                  width: `${100 * photo.width / width}%`,
+                  left: `${-100 * x / width}%`,
+                  top: `${-100 * y * photoRatio / width}%`,
+                }}
+              />
+            </div>
+            <strong>Musharraf Jamal</strong>
+            <span>{job.role}</span>
+            <small>{job.period}</small>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-function CareerCalendar({ emblem }: { emblem: ReactNode }) {
-  return (
-    <div className="career-calendar" aria-hidden="true">
-      <div className="calendar-stand">
-        <div className="calendar-paper">
-          {experience.slice().reverse().map((job) => <CalendarPage key={job.id} period={job.period} />)}
-        </div>
-        <div className="calendar-binding">
-          {Array.from({ length: 6 }, (_, index) => <span key={index} />)}
-        </div>
-        <div className="calendar-foot">{emblem}</div>
-      </div>
-    </div>
-  );
-}
-
-export default function ExperienceSection({ emblem }: { emblem: ReactNode }) {
+export default function ExperienceSection() {
   return (
     <section id="experience" tabIndex={-1} className="career page-container" aria-labelledby="experience-title">
       <header className="career-heading">
         <span className="eyebrow"><span className="section-number">03 /</span> Experience</span>
         <h2 id="experience-title">Work <em>history.</em></h2>
-        <CareerCalendar emblem={emblem} />
+        <CareerBadge />
       </header>
 
       <ol className="career-entries" role="list">

@@ -349,8 +349,8 @@ img {
   height: 100%;
   width: 100%;
   object-fit: cover;
-  object-position: center 32%;
-  filter: saturate(0.55);
+  object-position: 43% center;
+  filter: url(#street-light);
 }
 .portrait-label {
   position: absolute;

@@ -7,193 +7,249 @@ import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger);
 
-function animateTechStack(root: HTMLElement, sideBySide: boolean) {
+function animateTechStack(root: HTMLElement) {
   const section = root.querySelector<HTMLElement>("#stack");
-  const sculpture = section?.querySelector<HTMLElement>(".stack-sculpture");
-  if (!section || !sculpture) return;
+  if (!section) return;
+  const layers = Array.from(section.querySelectorAll<HTMLElement>(".stack-layer"));
+  const panels = Array.from(section.querySelectorAll<HTMLElement>(".stack-group"));
+  const glyphs = layers.map((layer) => layer.querySelector<SVGElement>(".stack-glyph")!);
+  const tools = panels.map((panel) => Array.from(panel.querySelectorAll("li")));
+  const emblem = section.querySelector<HTMLElement>(".stack-emblem")!;
+  const number = section.querySelector<HTMLElement>(".stack-number")!;
+  const ticks = section.querySelectorAll<HTMLElement>(".stack-track i");
+  const count = layers.length;
+  section.dataset.sequence = "";
 
-  // The four discs open at different speeds, then turn back into a single stack.
-  const layers = sculpture.querySelectorAll<HTMLElement>(".stack-layer");
-  const unfold = gsap.timeline({
-    scrollTrigger: {
-      trigger: sideBySide ? section : sculpture,
-      start: "top bottom",
-      end: "bottom top",
-      scrub: 0.45,
-    },
-  });
-  layers.forEach((layer, index) => {
-    const depth = 1.5 - index;
-    unfold
-      .fromTo(layer, {
-        "--lift": `${depth * 5}%`,
-        "--turn": "4deg",
-        "--tilt": "28deg",
-        "--round": "50%",
-      }, {
-        "--lift": `${depth * 23}%`,
-        "--turn": `${-40 + depth * 5}deg`,
-        "--tilt": "56deg",
-        "--round": "17%",
-        duration: sideBySide ? 0.22 : 0.42,
-        ease: "power2.inOut",
-      }, index * 0.025)
-      .to(layer, {
-        "--turn": `${-53 - depth * 6}deg`,
-        "--lift": `${depth * 26}%`,
-        duration: sideBySide ? 0.41 : 0.18,
-        ease: "sine.inOut",
-      }, sideBySide ? 0.3 : 0.5)
-      .to(layer, {
-        "--lift": `${depth * 6}%`,
-        "--turn": "-100deg",
-        "--tilt": "42deg",
-        "--round": "50%",
-        duration: 0.32,
-        ease: "power2.inOut",
-      }, 0.68);
-  });
-  unfold
-    .fromTo(sculpture, { yPercent: 9 }, { yPercent: -9, duration: 1, ease: "none" }, 0)
-    .fromTo(sculpture.querySelector(".stack-shadow"), { scale: 0.65, opacity: 0.3 },
-      { scale: 1, opacity: 1, duration: 0.42 }, 0)
-    .to(sculpture.querySelector(".stack-shadow"), { scale: 0.7, opacity: 0.35, duration: 0.32 }, 0.68);
+  const phase = (value: number, from: number, to: number) => {
+    const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
+    return t * t * (3 - 2 * t);
+  };
+  const pose = { opening: 0, step: 0 };
+  let displayed = -1;
+  const draw = () => {
+    const { opening, step } = pose;
+    const first = Math.floor(step);
+    const t = step - first;
+    const rise = phase(t, .38, .95);
+    const travel = phase(t, 0, .38) * (1 - phase(t, .62, 1));
+    const descend = phase(t, .24, .77);
+    const face = (slot: number) => slot === 0 ? -43 : -10 + (slot - 1) * 14;
 
-  section.querySelectorAll<HTMLElement>(".stack-group").forEach((group) => {
-    // Move by column widths so the marks fan out from the middle on every layout.
-    gsap.timeline({
-      scrollTrigger: { trigger: group, start: "top 98%", end: "top 69%", scrub: 0.28 },
-    })
-      .from(group.querySelector("h3 span"), { scaleX: 0, duration: 0.8, ease: "power2.out" }, 0)
-      .from(group.querySelectorAll(".stack-featured li"), {
-        xPercent: (index) => (1 - index) * 92,
-        y: 16, opacity: 0, duration: 0.85, ease: "power3.out",
-      }, 0)
-      .from(group.querySelectorAll(".stack-mark"), {
-        borderRadius: "50%", rotation: -18, scale: 0.78, duration: 0.7, ease: "power2.out",
-      }, 0)
-      .from(group.querySelectorAll(".stack-name"), {
-        opacity: 0, y: 7, stagger: 0.05, duration: 0.42, ease: "power2.out",
-      }, 0.22)
-      .from(group.querySelectorAll(".stack-more li"), {
-        opacity: 0, y: 8, stagger: 0.035, duration: 0.36, ease: "power2.out",
-      }, 0.36);
+    const selected = Math.round(step);
+    if (displayed !== selected) {
+      displayed = selected;
+      number.textContent = String(selected + 1).padStart(2, "0");
+      ticks.forEach((tick, i) => { tick.dataset.filled = String(i <= selected); });
+    }
+    emblem.style.opacity = String(1 - phase(opening, .2, .7));
+    layers.forEach((layer, i) => {
+      const slot = (i - first + count) % count;
+      const outgoing = slot === 0;
+      const swing = outgoing ? travel : 0;
+      const level = outgoing
+        ? face(0) + (face(count - 1) - face(0)) * descend
+        : face(slot) + (face(slot - 1) - face(slot)) * rise;
+      // Exchange depth only while the moving plate is clear of the stack.
+      layer.style.zIndex = String(outgoing && t >= .5 ? 0 : count - slot);
+      layer.style.setProperty("--lift", `${(i - 2.5) * 5 * (1 - opening) + level * opening}%`);
+      layer.style.setProperty("--slide", `${swing * 111}%`);
+      layer.style.setProperty("--size", String(1 - .23 * swing));
+      layer.style.setProperty("--bank", `${-34 * swing}deg`);
+      layer.style.setProperty("--turn", `${4 - 45 * opening + 18 * swing}deg`);
+      layer.style.setProperty("--tilt", `${29 + 27 * opening}deg`);
+      layer.style.setProperty("--round", `${50 - 33 * opening}%`);
+      const focus = outgoing ? 1 - phase(t, .23, .66) : slot === 1 ? phase(t, .33, .76) : 0;
+      glyphs[i].style.opacity = String(focus * phase(opening, .35, .92));
+    });
+
+    panels.forEach((panel, i) => {
+      const distance = i - step;
+      const opacity = (distance > 0 ? phase(1 - distance, .45, .72) : 1 - phase(-distance, .18, .47))
+        * phase(opening, .15, .68);
+      panel.style.opacity = String(opacity);
+      panel.style.pointerEvents = opacity > .5 ? "" : "none";
+      panel.style.transform = `translateY(${Math.sign(distance) * (1 - opacity) * 20}px)`;
+      if (Math.abs(distance) >= 1) return;
+      tools[i].forEach((tool, index) => {
+        const delay = index * .013;
+        const reveal = (distance > 0 ? phase(1 - distance, .5 + delay, .85 + delay) : 1)
+          * phase(opening, .32 + delay, .83 + delay);
+        tool.style.opacity = String(reveal);
+        tool.style.transform = `translateY(${(1 - reveal) * 14}px)`;
+      });
+    });
+  };
+
+  // Let each turn finish even when the reader stops scrolling midway.
+  const turn = gsap.quickTo(pose, "step", { duration: .92, ease: "sine.inOut", onUpdate: draw });
+  let current = -1;
+  const sync = (trigger: ScrollTrigger) => {
+    const next = Math.round(trigger.progress * (count - 1));
+    if (next === current) return;
+    if (current < 0) {
+      pose.step = next;
+      draw();
+    } else turn(next);
+    current = next;
+  };
+  gsap.to(pose, {
+    opening: 1, ease: "power1.inOut", onUpdate: draw,
+    scrollTrigger: { trigger: section, start: "top 83%", end: "top 8%", scrub: .32 },
   });
+  const sequence = ScrollTrigger.create({
+    trigger: section, start: "top top", end: "bottom bottom", onUpdate: sync, onRefresh: sync,
+  });
+  sync(sequence);
+  return () => {
+    delete section.dataset.sequence;
+    for (const node of [...layers, ...glyphs, emblem, ...panels, ...tools.flat()]) {
+      node.removeAttribute("style");
+    }
+    layers.forEach((layer, i) => {
+      layer.style.setProperty("--slot", String(i));
+      layer.style.zIndex = String(count - i);
+    });
+  };
 }
 
-// Keep the printed CSS version in place until the first WebGL frame is ready.
-function mountCalendar(calendar: HTMLElement, pages: HTMLElement[]) {
-  const pose = { view: 0.45, compact: 0, turns: pages.map(() => ({ turn: 0 })) };
+function mountBadge(badge: HTMLElement, cards: HTMLElement[]) {
+  const pose = { view: .45, compact: 0, step: 0 };
   const canvas = document.createElement("canvas");
-  canvas.className = "calendar-model";
-  let model: ReturnType<typeof import("./calendar-model").createCalendar> | undefined;
+  canvas.className = "badge-model";
+  let model: ReturnType<typeof import("./badge-model").createBadge> | undefined;
   let disposed = false;
   let frame = 0;
   const render = () => {
-    if (!model || frame) return;
+    if (frame || disposed) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      model?.draw(pose);
+      if (model) model.draw(pose);
+      else cards.forEach((card, i) => {
+        card.style.visibility = Math.round(pose.step) === i ? "visible" : "hidden";
+      });
     });
   };
   const observer = new IntersectionObserver(async (entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     observer.disconnect();
-    if (!canvas.getContext("webgl2", { alpha: true, antialias: true })) return;
     try {
-      const [{ createCalendar }] = await Promise.all([import("./calendar-model"), document.fonts.ready]);
+      const photos = cards.map((card) => card.querySelector("img")!);
+      photos.forEach((photo) => { photo.loading = "eager"; });
+      if (!canvas.getContext("webgl2", { alpha: true, antialias: true })) return;
+      const [{ createBadge }] = await Promise.all([
+        import("./badge-model"), document.fonts.ready, ...photos.map((photo) => photo.decode()),
+      ]);
       if (disposed) return;
-      model = createCalendar(canvas, pages);
+      model = createBadge(canvas, badge, photos);
       model.draw(pose);
-      calendar.append(canvas);
+      badge.append(canvas);
     } catch {
-      dispose();
+      // The printed cards also follow the active role if WebGL or an asset fails.
+      releaseModel();
     }
   }, { rootMargin: "500px 0px" });
+  function releaseModel() {
+    canvas.remove();
+    model?.dispose();
+    model = undefined;
+    render();
+  }
   function dispose() {
     disposed = true;
     observer.disconnect();
     cancelAnimationFrame(frame);
-    canvas.removeEventListener("webglcontextlost", dispose);
-    canvas.remove();
-    model?.dispose();
-    model = undefined;
+    canvas.removeEventListener("webglcontextlost", releaseModel);
+    releaseModel();
+    cards.forEach((card) => card.style.removeProperty("visibility"));
   }
-  canvas.addEventListener("webglcontextlost", dispose);
-  observer.observe(calendar);
+  canvas.addEventListener("webglcontextlost", releaseModel);
+  observer.observe(badge);
   return { pose, render, dispose };
 }
 
-function animateCareerCalendar(root: HTMLElement, sideBySide: boolean, compact: boolean, motion: boolean) {
+function animateCareerBadge(root: HTMLElement, sideBySide: boolean, compact: boolean, motion: boolean) {
   const section = root.querySelector<HTMLElement>("#experience");
-  const calendar = section?.querySelector<HTMLElement>(".career-calendar");
-  if (!section || !calendar) return;
-
-  const stand = calendar.querySelector(".calendar-stand");
-  const rows = section.querySelectorAll(".career-entries > li");
-  // The newest sheet is painted last, on top of the older months.
-  const pages = Array.from(calendar.querySelectorAll<HTMLElement>(".calendar-page")).reverse();
-  const { pose, render, dispose } = mountCalendar(calendar, pages);
+  const badge = section?.querySelector<HTMLElement>(".career-badge");
+  if (!section || !badge) return;
+  const rows = Array.from(section.querySelectorAll<HTMLElement>(".career-entries > li"));
+  const cards = Array.from(badge.querySelectorAll<HTMLElement>(".badge-print"));
+  const { pose, render, dispose } = mountBadge(badge, cards);
   if (!motion && !sideBySide) return dispose;
 
   if (compact && motion) {
-    gsap.set(section, { attr: { "data-calendar": "compact" } });
+    gsap.set(section, { attr: { "data-badge": "compact" } });
     gsap.timeline({
       defaults: { duration: 1, ease: "power1.inOut" },
       scrollTrigger: {
         trigger: section,
         start: "top top",
-        end: () => `+=${calendar.offsetHeight + 36}`,
+        end: () => `+=${badge.offsetHeight + 36}`,
         invalidateOnRefresh: true,
         scrub: true,
       },
     })
-      .fromTo(calendar, {
-        x: () => -(section.clientWidth - calendar.offsetWidth) / 2,
+      .fromTo(badge, {
+        x: () => -(section.clientWidth - badge.offsetWidth) / 2,
         y: 0, scale: 1,
       }, {
-        x: 0, y: () => 18 - calendar.offsetTop,
-        scale: () => 76 / calendar.offsetWidth,
+        x: 0, y: () => 18 - badge.offsetTop,
+        scale: () => 76 / badge.offsetWidth,
       }, 0)
       .to(section.querySelector("h2"), { scale: 0.7 }, 0)
-      .fromTo(pages, { "--compact": 0 }, { "--compact": 1, duration: 0.35 }, 0.53)
       .fromTo(pose, { compact: 0 }, { compact: 1, duration: 0.35, onUpdate: render }, 0.53);
   }
 
   if (motion) {
-    gsap.timeline({
+    gsap.fromTo(pose, { view: 0 }, {
+      view: 1, ease: "none", onUpdate: render,
       scrollTrigger: {
-        trigger: sideBySide || compact ? section : calendar,
-        start: "top bottom",
-        end: "bottom top",
-        scrub: 0.4,
+        trigger: sideBySide || compact ? section : badge,
+        start: "top bottom", end: "bottom top", scrub: .4,
       },
-    })
-      .fromTo(stand,
-        { rotationX: 38, rotationY: 30, rotationZ: -9, scale: 0.83, yPercent: 10 },
-        { rotationX: 9, rotationY: 13, rotationZ: -3, scale: 1, yPercent: 0, duration: 0.32, ease: "power2.out" })
-      .to(stand, { rotationX: 5, rotationY: -9, rotationZ: 2, yPercent: -3, duration: 0.68, ease: "sine.inOut" })
-      .fromTo(pose, { view: 0 }, { view: 1, duration: 1, ease: "none", onUpdate: render }, 0);
+    });
   }
 
-  // A reversible turn always settles on a complete month, even if scrolling stops.
-  pages.slice(0, -1).forEach((page, index) => {
-    const flip = gsap.timeline({ paused: true })
-      .to(pose.turns[index], { turn: 1, duration: 1.12, ease: "sine.inOut", onUpdate: render }, 0)
-      .to(page, { rotationX: 102, duration: 0.78, ease: "power2.inOut" }, 0)
-      .to(page, { "--curl": 1, duration: 0.56, ease: "sine.in" }, 0)
-      .to(page, { autoAlpha: 0, duration: 0.14 }, 0.54);
-
-    ScrollTrigger.create({
-      trigger: sideBySide || compact ? rows[index + 1] : calendar,
-      start: () => sideBySide || compact
-        ? `top ${Math.min(window.innerHeight * 0.4, 320)}px`
-        : `top ${30 - (index + 1) * 40 / rows.length}%`,
-      end: "max",
-      onEnter: () => motion ? flip.play() : flip.progress(1),
-      onLeaveBack: () => motion ? flip.reverse() : flip.progress(0),
-    });
+  // Follow the nearest stationary row. One retargetable turn stays in sync
+  // when scrolling reverses or skips a role before the previous turn finishes.
+  const heading = section.querySelector<HTMLElement>(".career-heading")!;
+  const turn = motion ? gsap.quickTo(pose, "step", {
+    duration: .68, ease: "power2.out", onUpdate: render,
+  }) : null;
+  let active = -1;
+  const syncRole = () => {
+    let next = 0;
+    if (sideBySide || compact) {
+      const center = (window.innerHeight + (compact ? heading.offsetHeight : 0)) / 2;
+      let nearest = Infinity;
+      rows.forEach((row, index) => {
+        const rect = row.getBoundingClientRect();
+        const distance = Math.abs(rect.top + rect.height / 2 - center);
+        if (distance < nearest) {
+          nearest = distance;
+          next = index;
+        }
+      });
+    } else {
+      // In short landscape views the badge scrolls away with the heading.
+      const progress = (.3 - badge.getBoundingClientRect().top / window.innerHeight) / .4;
+      next = gsap.utils.clamp(0, rows.length - 1, Math.floor(progress * rows.length));
+    }
+    if (next === active) return;
+    if (turn && active !== -1) turn(next);
+    else {
+      pose.step = next;
+      render();
+    }
+    active = next;
+  };
+  ScrollTrigger.create({
+    trigger: section,
+    start: "top bottom",
+    end: "bottom top",
+    onUpdate: syncRole,
+    onRefresh: syncRole,
   });
+  syncRole();
   return dispose;
 }
 
@@ -206,6 +262,11 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
       Array.from(element.querySelectorAll<T>(selector));
     let lenis: Lenis | undefined;
 
+    media.add(
+      "(prefers-reduced-motion: no-preference) and (min-height: 580px) and (min-width: 701px), (prefers-reduced-motion: no-preference) and (min-height: 610px) and (max-width: 700px)",
+      () => animateTechStack(element),
+      element,
+    );
     media.add({
       all: "all",
       sideBySide: "(min-width: 701px) and (min-height: 580px)",
@@ -213,8 +274,7 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
       motion: "(prefers-reduced-motion: no-preference)",
     }, (context) => {
       const { sideBySide, compact, motion } = context.conditions!;
-      if (motion) animateTechStack(element, sideBySide);
-      return animateCareerCalendar(element, sideBySide, compact, motion);
+      return animateCareerBadge(element, sideBySide, compact, motion);
     }, element);
 
     media.add(

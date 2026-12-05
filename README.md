@@ -53,7 +53,7 @@ Input validation, configuration failures, delivery failures, and draft generatio
 
 ## Artwork
 
-Five product covers are stored in `public/projects/`, and the new identity-preserving editorial portrait is `public/images/musharraf-editorial.webp`. All are optimized WebP assets. The original portrait and mockups remain available. Covers are art-directed product presentations; project dialogs link to the live/source products.
+Five product covers are stored in `public/projects/`. The hero uses `public/images/musharraf-street.webp`. Work history pairs each role with a different photograph and renders the badges in 3D when WebGL is available.
 
 The built-in image generation tool created the artwork. Prompts and source notes are preserved in:
 

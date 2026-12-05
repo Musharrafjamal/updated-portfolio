@@ -2,7 +2,7 @@ import { Code2, Layers3, UsersRound } from "lucide-react";
 
 export const experience = [
   {
-    id: "greenloom",
+    id: "greenloom" as const,
     company: "Greenloom",
     role: "Senior Software Engineer",
     period: "Oct 2025 – Oct 2026",
@@ -15,7 +15,7 @@ export const experience = [
     tools: ["LangChain", "Convex", "Claude", "RAG Pipelines", "Agentic Systems", "Docker", "Redis"] as const,
   },
   {
-    id: "code-query",
+    id: "code-query" as const,
     company: "Code Query",
     role: "Team Lead",
     period: "Feb 2025 – Oct 2025",
@@ -28,7 +28,7 @@ export const experience = [
     tools: ["PostgreSQL", "Next.js", "TypeScript", "Expo", "Figma"] as const,
   },
   {
-    id: "ghosting",
+    id: "ghosting" as const,
     company: "Ghosting Tech",
     role: "Software Engineer",
     period: "Jan 2024 – Feb 2025",

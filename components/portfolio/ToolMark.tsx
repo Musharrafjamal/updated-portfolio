@@ -5,7 +5,7 @@ import {
   TailwindCSS, TypeScript, VercelDark,
 } from "developer-icons";
 import {
-  Braces, Cable, Database, FileSearch, Network, Server, Workflow,
+  Braces, Database, FileSearch, Network, Server, Workflow,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -34,7 +34,6 @@ const marks = {
   Express: <ExpressJsDark />,
   "REST APIs": <Braces />,
   "Server Actions": <Server />,
-  WebSockets: <Cable />,
   "Socket.IO": logo("socketdotio"),
   BullMQ: <Image className="tool-bull" src="/images/skills/bullmq.png" width={744} height={256} alt="" />,
   "Payload CMS": logo("payload"),
@@ -62,6 +61,8 @@ const marks = {
   "CI/CD": <Workflow />,
   Clerk: <Clerk />,
   Razorpay: logo("razorpay"),
+  Stripe: logo("stripe"),
+  Cashfree: logo("cashfree"),
 };
 
 export type Tool = keyof typeof marks;

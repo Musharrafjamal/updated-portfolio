@@ -211,15 +211,28 @@ export default function Portfolio() {
           <div className="hero-portrait" data-hero-portrait>
             <div className="portrait-reveal">
               <div className="portrait-frame">
+                {/* Compress the sunlit highlights while keeping detail in the shirt and skin. */}
+                <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+                  <defs>
+                    <filter id="street-light" colorInterpolationFilters="sRGB">
+                      <feComponentTransfer>
+                        <feFuncR type="table" tableValues=".025 .12 .25 .397 .526 .657 .783 .883 .984" />
+                        <feFuncG type="table" tableValues=".026 .12 .247 .384 .513 .642 .763 .87 .968" />
+                        <feFuncB type="table" tableValues=".03 .12 .242 .373 .499 .622 .745 .852 .949" />
+                      </feComponentTransfer>
+                      <feColorMatrix type="saturate" values="1.06" />
+                    </filter>
+                  </defs>
+                </svg>
                 <PortfolioImage
                   src={portrait}
                   fallbackLabel="Musharraf Jamal"
                   fallbackDescription="Portrait unavailable."
-                  alt="Editorial portrait of Musharraf Jamal"
-                  width={1024}
-                  height={1536}
+                  alt="Musharraf Jamal holding roses on a sunlit street"
+                  width={portrait.width}
+                  height={portrait.height}
                   priority
-                  sizes="(max-width: 650px) 230px, 332px"
+                  unoptimized
                 />
                 <span className="portrait-label">Always building.</span>
               </div>
@@ -412,7 +425,7 @@ export default function Portfolio() {
 
         <TechStack emblem={<Asterisk />} />
 
-        <ExperienceSection emblem={<Asterisk />} />
+        <ExperienceSection />
 
         <ContactSection />
       </main>

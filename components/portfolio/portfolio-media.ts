@@ -1,5 +1,5 @@
 import type { StaticImageData } from "next/image";
-import portrait from "@/public/images/musharraf-editorial.webp";
+import portrait from "@/public/images/musharraf-street.webp";
 import revizer from "@/public/projects/revizer-cover.webp";
 import greenloom from "@/public/projects/greenloom-cover-v3.webp";
 import snaplock from "@/public/projects/snaplock-cover.webp";
