@@ -5,10 +5,9 @@ import greenloom from "@/public/projects/greenloom-cover-v3.webp";
 import snaplock from "@/public/projects/snaplock-cover.webp";
 import mistribulao from "@/public/projects/mistribulao-cover.webp";
 import millet from "@/public/projects/millet-cover.webp";
-import filmCover from "@/public/projects/revizer-film-cover.webp";
 import filmPoster from "@/public/videos/revizer/product-film-poster.webp";
 
-export { portrait, filmCover, filmPoster };
+export { portrait, filmPoster };
 export const projectCovers: Record<string, StaticImageData> = {
   revizer,
   greenloom,

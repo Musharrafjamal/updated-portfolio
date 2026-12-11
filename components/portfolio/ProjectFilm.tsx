@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Globe, Pause, Play, RotateCw, Volume2, VolumeX } from "lucide-react";
-import { filmCover, filmPoster } from "./portfolio-media";
+import { filmPoster } from "./portfolio-media";
 
 type Connection = EventTarget & { saveData?: boolean; effectiveType?: string };
 const connection = () =>
@@ -39,7 +39,6 @@ export default function ProjectFilm({
   const [buffering, setBuffering] = useState(false);
   const [failed, setFailed] = useState(false);
   const [needsPlay, setNeedsPlay] = useState(false);
-  const [cover, setCover] = useState(filmCover);
 
   useEffect(() => {
     const video = film.current;
@@ -245,20 +244,6 @@ export default function ProjectFilm({
           </span>
         </>
       )}
-      <span className="project-curtain project-film-cover" aria-hidden="true">
-        <Image
-          src={cover}
-          alt=""
-          fill
-          placeholder="blur"
-          quality={82}
-          sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1600px) 70vw, 1080px"
-          onError={() => {
-            if (cover !== filmPoster) setCover(filmPoster);
-          }}
-        />
-        <span className="film-cover-index">01</span>
-      </span>
       <noscript>
         <a className="film-no-script" href="https://revizer.musharrafjamal.com">
           Visit Revizer <Globe size={15} aria-hidden="true" />

@@ -159,25 +159,26 @@ img {
 .work-section {
   padding-top: 40px;
 }
-.section-heading {
-  padding-bottom: 62px;
+.project-heading {
+  padding-bottom: clamp(30px, 3.6vw, 54px);
 }
-.section-heading-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 40px;
-  margin-top: 30px;
+.work-section:focus {
+  outline: none;
 }
-.section-heading h2 {
-  font-size: clamp(68px, 7.6vw, 116px);
-  line-height: 0.98;
-  letter-spacing: -0.063em;
+.work-section:focus-visible .project-heading .eyebrow {
+  border-inline-start: 3px solid #54663b;
+  padding-inline-start: 8px;
+}
+.project-heading h2 {
+  margin-top: 20px;
+  font-size: clamp(56px, 7vw, 102px);
   font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.072em;
 }
-.section-heading h2 em {
-  letter-spacing: -0.035em;
-  font-size: 1.08em;
+.project-heading h2 em {
+  color: #54663b;
+  letter-spacing: -0.045em;
 }
 .motion-line {
   display: block;
@@ -189,56 +190,67 @@ img {
   display: block;
   transform-origin: left center;
 }
-.section-heading-row > p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.75;
-  margin-bottom: 6px;
-  width: 290px;
-}
-.work-index {
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface-wash), #eeefe5;
-  box-shadow: var(--chip-shadow);
-}
 .project-gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 76px 32px;
-  padding-bottom: 128px;
+  gap: clamp(30px, 3.8vw, 58px) clamp(18px, 2.2vw, 36px);
+  padding-bottom: clamp(68px, 8vw, 128px);
 }
 .project-card {
-  display: grid;
+  --folder-stock: #e2e5d7;
+  --sheet: #fbfaf5;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  isolation: isolate;
 }
 .project-card.cover-revizer {
   grid-column: 1 / -1;
-  --film-max-width: calc((100svh - 96px) * 16 / 9);
+  --folder-stock: #dce5bd;
 }
-.project-scroll-scene {
+.project-tab {
   position: relative;
-  padding: clamp(12px, 1.4vw, 22px);
-  border: 1px solid #d4d7cb;
-  border-radius: 18px;
-  background: var(--surface-wash), #efefe7;
-  box-shadow: var(--panel-shadow);
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 20px 4px 16px;
+  margin-left: 1px;
+  color: #414b32;
+  font-size: 11px;
+  font-weight: 650;
 }
-.cover-revizer .project-scroll-scene {
+.project-tab::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px -6px 0;
+  z-index: -1;
+  border-radius: 10px 10px 0 0;
+  transform: skewX(18deg);
+  transform-origin: left bottom;
+  margin-left: 6px;
+  border: 1px solid #bac0ae;
+  background: linear-gradient(170deg, #ffffff45, transparent 75%), var(--folder-stock);
+  box-shadow: inset 0 1px #ffffffb3;
+}
+.project-sheet {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(10px, 1.2vw, 18px);
+  border: 1px solid #cdd0c3;
+  border-radius: 8px 16px 16px;
+  background: var(--sheet);
+  box-shadow: inset 0 1px white, 0 2px 0 #e2e2d6, 0 3px 0 #c7cabb,
+    0 12px 22px -18px #31372166;
+}
+.cover-revizer .project-sheet {
   display: grid;
-  grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(28px, 4vw, 64px);
-  width: 100%;
-  max-width: calc(var(--film-max-width) * 3.6 / 2.6 + 64px);
-  margin-inline: auto;
-}
-.cover-revizer .project-film {
-  max-width: var(--film-max-width);
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 54px);
 }
 .project-media {
   position: relative;
@@ -424,275 +436,83 @@ img {
 .project-film.is-paused .film-control {
   opacity: 1;
 }
-.project-media:active {
-  scale: 1;
-}
-.project-curtain {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding: clamp(22px, 3vw, 42px);
-  background: #e8ebdf;
-  transform: translateY(-101%);
-  pointer-events: none;
-}
-.project-card:nth-child(even) .project-curtain {
-  background: #e1e9c9;
-}
-.project-curtain > svg {
-  width: 32px;
-  height: 32px;
-  align-self: flex-start;
-}
-.project-curtain > span {
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(80px, 10vw, 150px);
-  line-height: 0.72;
-  letter-spacing: -0.08em;
-}
-.project-film .project-film-cover {
-  z-index: 3;
-  padding: clamp(18px, 3vw, 42px);
-  background: #d98a4e;
-  color: #fff3e4;
-}
-.project-film-cover > img {
-  object-fit: contain;
-}
-.project-film-cover > .film-cover-index {
-  position: relative;
-  z-index: 1;
-  text-shadow: 0 2px 16px #70391030;
-}
 .project-caption {
-  position: relative;
-}
-.project-content-trigger {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  border-radius: 4px;
-  padding: 0;
-  background: transparent;
-}
-.project-content-trigger:active {
-  scale: 1;
-}
-.project-card-meta {
-  margin-top: 22px;
-  color: var(--muted);
-  font-size: 9px;
-  line-height: 1.5;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
-  overflow: hidden;
-}
-.project-card-meta > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.project-name-row h3 > span {
-  display: block;
-}
-.project-name-row {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-top: 7px;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(16px, 1.8vw, 28px) clamp(6px, 1vw, 14px) 8px;
 }
-.project-name-row h3 {
-  font-size: clamp(30px, 3.2vw, 46px);
-  line-height: 1.12;
+.project-caption h3 {
+  font-size: clamp(30px, 3.05vw, 46px);
+  line-height: 1.1;
   font-weight: 500;
   letter-spacing: -0.055em;
-  overflow: hidden;
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
-}
-.cover-revizer h3 {
-  font-size: clamp(36px, 3.6vw, 52px);
 }
 .cover-revizer .project-caption {
-  min-width: 0;
+  padding: 10px clamp(10px, 2vw, 32px) 10px 0;
 }
-.cover-revizer .project-card-meta {
-  margin-top: 0;
+.cover-revizer h3 {
+  font-size: clamp(44px, 5.2vw, 80px);
 }
-.cover-revizer .project-name-row {
-  margin-top: 15px;
+.project-caption p {
+  max-width: 46ch;
+  margin-top: 8px;
+  font-size: clamp(14px, 1.15vw, 17px);
+  line-height: 1.55;
+  color: #555d50;
 }
-.revizer-features {
-  display: grid;
-  gap: 9px;
-  padding: 0;
-  margin: 24px 0 0;
-  list-style: none;
-  font-size: 11px;
-  line-height: 1.6;
-  color: var(--muted);
-}
-.revizer-features > li {
+.project-actions {
+  align-self: stretch;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 18px;
+  margin-top: auto;
+  padding-top: 18px;
 }
-.revizer-features > li::before {
-  content: "";
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #cd742d;
-  flex-shrink: 0;
-}
-.revizer-visit {
-  position: relative;
-  z-index: 2;
+.project-open, .revizer-visit {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 28px;
+  gap: 8px;
   min-height: 44px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
-.revizer-visit > svg {
-  width: 16px;
-  height: 16px;
-  transition: transform 220ms var(--ease);
-}
 .project-open {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border: 1px solid #c3c8b7;
-  border-radius: 50%;
-  background-color: transparent;
-  transition:
-    background-color 200ms var(--ease),
-    border-color 200ms var(--ease);
+  border: 1px solid #c9cdbf;
+  border-radius: 10px;
+  padding: 0 14px;
+  background-color: #eeefe6;
+  transition: background-color 180ms, transform 180ms var(--ease);
 }
-.project-open > svg {
-  width: 19px;
-  height: 19px;
-  transition: transform 220ms var(--ease);
-}
-.project-caption > p {
-  margin-top: 10px;
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--muted);
-  max-width: 38ch;
-}
-.cover-revizer .project-caption > p {
-  margin-top: 20px;
-  font-size: 15px;
-  line-height: 1.7;
-  max-width: 29ch;
-}
-/* Keyboard focus reveals the composition without moving a pointer click target. */
-.project-card:has(:focus-visible) .project-scroll-scene,
-.project-card:has(:focus-visible) .project-card-meta > span,
-.project-card:has(:focus-visible) h3 > span,
-.project-card:has(:focus-visible) .project-caption > p,
-.project-card:has(:focus-visible) .project-open,
-.project-card:has(:focus-visible) .revizer-features,
-.project-card:has(:focus-visible) .revizer-visit {
-  transform: none !important;
-}
-.project-card:has(:focus-visible) .project-curtain {
-  transform: translateY(-101%) !important;
-}
-.project-card:has(:focus-visible) .project-caption > p,
-.project-card:has(:focus-visible) .revizer-features,
-.project-card:has(:focus-visible) .revizer-visit {
-  opacity: 1 !important;
+.revizer-visit {
+  color: #465239;
 }
 @media (hover: hover) and (pointer: fine) {
-  .project-media:hover {
-    outline-color: #a4ae8e;
-  }
-  .project-card:hover .project-open {
-    background-color: var(--lime);
-    border-color: var(--lime);
-  }
-  .project-card:hover .project-open > svg {
-    transform: translate(2px, -2px);
-  }
-  .revizer-visit:hover > svg {
-    transform: translate(2px, -2px);
-  }
+  .project-media:hover { outline-color: #a4ae8e; }
+  .project-open:hover { background-color: #e2ebc9; transform: translateY(-1px); }
 }
-@media (max-width: 1000px) {
-  .project-name-row h3 {
-    font-size: 30px;
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .project-card {
+      animation: folder-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    @keyframes folder-arrive {
+      from { translate: 0 14px; }
+      to { translate: 0 0; }
+    }
   }
 }
 @media (max-width: 700px) {
-  .work-index {
-    font-size: 8px;
-    padding-bottom: 0;
-  }
-  .project-gallery {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 48px 0;
-    padding-bottom: 68px;
-  }
-  .project-card,
-  .project-card.cover-revizer {
-    grid-column: 1;
-  }
-  .cover-revizer .project-scroll-scene {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-    max-width: none;
-  }
-  .cover-revizer .project-film {
-    max-width: none;
-  }
-  .cover-revizer .project-name-row {
-    margin-top: 7px;
-  }
-  .cover-revizer .project-caption > p {
-    margin-top: 10px;
-    max-width: 38ch;
-    font-size: 13px;
-  }
-  .revizer-features {
-    gap: 6px;
-    margin-top: 16px;
-  }
-  .revizer-visit {
-    margin-top: 16px;
-  }
-  .film-controls {
-    right: 12px;
-    bottom: 12px;
-  }
-  .project-card-meta {
-    margin-top: 18px;
-    font-size: 8px;
-  }
-  .project-name-row {
-    margin-top: 7px;
-    gap: 12px;
-  }
-  .project-name-row h3,
-  .cover-revizer h3 {
-    font-size: 32px;
-  }
-  .project-caption > p {
-    font-size: 12px;
-    margin-top: 8px;
-  }
+  .project-heading h2 { font-size: clamp(44px, 14vw, 60px); }
+  .project-gallery { grid-template-columns: minmax(0, 1fr); }
+  .cover-revizer .project-sheet { display: flex; align-items: stretch; gap: 0; }
+  .cover-revizer .project-caption { padding: 16px 6px 8px; }
+  .cover-revizer h3 { font-size: 32px; }
+  .film-controls { right: 12px; bottom: 12px; }
 }
 
 .craft-marquee {
@@ -943,7 +763,7 @@ img {
   --control-glint: #ffffff20;
   --control-rim: #ffffff52;
 }
-.project-caption:has(.project-content-trigger:active) .project-open,
+.project-open:active,
 :is(.film-control, .dialog-close, .pill-button,
     .contact-copy-button, .contact-submit-button):active:not(:disabled) {
   box-shadow: var(--control-pressed);
@@ -957,10 +777,6 @@ img {
   .work-section {
     padding-top: 40px;
   }
-  .section-heading-row > p {
-    width: 230px;
-    font-size: 11px;
-  }
 }
 @media (max-width: 700px) {
   html {
@@ -972,24 +788,8 @@ img {
   .work-section {
     padding-top: 24px;
   }
-  .section-heading {
-    padding-bottom: 30px;
-  }
   .eyebrow {
     font-size: 9px;
-  }
-  .section-heading-row {
-    display: block;
-    margin-top: 25px;
-  }
-  .section-heading h2 {
-    font-size: clamp(57px, 10.5vw, 76px);
-  }
-  .section-heading-row > p {
-    margin-top: 25px;
-    font-size: 11px;
-    line-height: 1.75;
-    width: auto;
   }
   .craft-marquee {
     padding-block: 22px 25px;

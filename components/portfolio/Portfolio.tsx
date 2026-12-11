@@ -149,36 +149,18 @@ export default function Portfolio() {
           className="work-section"
           aria-labelledby="work-title"
         >
-          <div className="section-heading page-container">
-            <span className="eyebrow" data-reveal>
-              <span className="section-number">01 /</span> Selected work
-            </span>
-            <div className="section-heading-row">
-              <h2
-                id="work-title"
-                aria-label="Made with care."
-                data-motion-heading
-              >
-                <span className="motion-line">
-                  <span>Made with</span>
-                </span>
-                <span className="motion-line">
-                  <em>care.</em>
-                </span>
-              </h2>
-              <span className="work-index" data-reveal>
-                {String(selectedProjects.length).padStart(2, "0")} PROJECTS
-              </span>
-            </div>
-          </div>
+          <header className="project-heading page-container">
+            <span className="eyebrow"><span className="section-number">01 /</span> Portfolio</span>
+            <h2 id="work-title">Selected <em>work.</em></h2>
+          </header>
           <div className="project-gallery page-container">
             {selectedProjects.map((item) => (
-              <article
-                className={`project-card cover-${item.slug}`}
-                key={item.slug}
-                data-project-reveal
-              >
-                <div className="project-scroll-scene">
+              <article className={`project-card cover-${item.slug}`} key={item.slug}>
+                <div className="project-tab">
+                  <item.Icon size={14} aria-hidden="true" />
+                  {item.category}
+                </div>
+                <div className="project-sheet">
                   {item.slug === "revizer" ? (
                     <ProjectFilm
                       onOpenDetails={() => setProject(item)}
@@ -186,9 +168,10 @@ export default function Portfolio() {
                     />
                   ) : (
                     <button
+                      type="button"
                       className="project-media"
                       onClick={() => setProject(item)}
-                      aria-label={`Explore ${item.title} — ${item.number}`}
+                      aria-label={`Explore ${item.title}`}
                       aria-haspopup="dialog"
                     >
                       <PortfolioImage
@@ -197,49 +180,24 @@ export default function Portfolio() {
                         alt={`${item.title} — ${item.tagline}`}
                         width={1536}
                         height={1024}
-                        sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1600px) calc(50vw - 80px), 720px"
+                        sizes="(max-width: 700px) calc(100vw - 64px), (max-width: 1600px) 46vw, 700px"
                       />
-                      <span className="project-curtain" aria-hidden="true">
-                        <item.Icon aria-hidden="true" />
-                        <span>{item.number}</span>
-                      </span>
                     </button>
                   )}
                   <div className="project-caption">
-                    <button
-                      type="button"
-                      className="project-content-trigger"
-                      onClick={() => setProject(item)}
-                      aria-label={`Read about ${item.title}`}
-                      aria-haspopup="dialog"
-                    />
-                    <div className="project-card-meta">
-                      <span>
-                        <item.Icon size={13} aria-hidden="true" /> {item.number} / {item.category}
-                      </span>
-                    </div>
-                    <div className="project-name-row">
-                      <h3>
-                        <span>
-                          {item.title}
-                          {item.titleAccent && ` ${item.titleAccent}`}
-                        </span>
-                      </h3>
-                      <span className="project-open" aria-hidden="true">
-                        <BookOpenText aria-hidden="true" />
-                      </span>
-                    </div>
+                    <h3>{item.title}{item.titleAccent && ` ${item.titleAccent}`}</h3>
                     <p>{item.shortDescription}</p>
-                    {item.slug === "revizer" && (
-                      <>
-                        <ul
-                          className="revizer-features"
-                          aria-label="Revizer features"
-                        >
-                          {item.highlights.map((highlight) => (
-                            <li key={highlight}>{highlight}</li>
-                          ))}
-                        </ul>
+                    <div className="project-actions">
+                      <button
+                        type="button"
+                        className="project-open"
+                        onClick={() => setProject(item)}
+                        aria-label={`Read project notes for ${item.title}`}
+                        aria-haspopup="dialog"
+                      >
+                        <BookOpenText size={16} aria-hidden="true" /> Project notes
+                      </button>
+                      {item.slug === "revizer" && (
                         <a
                           className="revizer-visit text-link"
                           href={item.cta.href}
@@ -247,11 +205,11 @@ export default function Portfolio() {
                           rel="noopener noreferrer"
                           aria-label="Visit Revizer (opens in a new tab)"
                         >
+                          <Globe size={15} aria-hidden="true" />
                           <span className="text-link-label">Visit Revizer</span>
-                          <Globe aria-hidden="true" />
                         </a>
-                      </>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </div>
               </article>
