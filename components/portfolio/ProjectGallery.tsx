@@ -13,6 +13,7 @@ type OpenNotes = (project: SelectedProject) => void;
 function Caption({ project, onOpen }: { project: SelectedProject; onOpen: OpenNotes }) {
   return (
     <div className="project-caption">
+      <span className="project-medium">{project === featured ? "Product film" : project.category}</span>
       <h3>
         <button type="button" className="project-title-link" onClick={() => onOpen(project)}
           aria-haspopup="dialog" aria-label={`Read project notes for ${project.title}`}>
@@ -20,6 +21,12 @@ function Caption({ project, onOpen }: { project: SelectedProject; onOpen: OpenNo
         </button>
       </h3>
       <p>{project.shortDescription}</p>
+      {project !== featured && (
+        <div className="project-credit">
+          <span>My role</span>
+          {project.role}
+        </div>
+      )}
       {project === featured && (
         <a className="revizer-visit text-link" href={project.cta.href}
           target="_blank" rel="noopener noreferrer" aria-label="Visit Revizer (opens in a new tab)">
@@ -176,7 +183,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
   return (
     <div className="project-gallery page-container">
       {featured && (
-        <article className="featured-project">
+        <article className="featured-project" style={{ "--project-ink": featured.accent } as CSSProperties}>
           <ProjectFilm detailsOpen={detailsOpen} onOpenDetails={() => onOpen(featured)} />
           <Caption project={featured} onOpen={onOpen} />
         </article>
@@ -194,12 +201,13 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
             <div className="project-filmstrip">
               {frames.map((project, index) => (
                 <article className="project-frame" key={project.slug}
+                  style={{ "--project-ink": project.accent, "--slide-index": index } as CSSProperties}
                   ref={(node) => { if (node) node.inert = sequence && index !== active; }}>
                   <button type="button" className="project-media" onClick={() => onOpen(project)}
                     aria-label={`Explore ${project.title}`} aria-haspopup="dialog">
                     <PortfolioImage src={project.cover} fallbackLabel={project.title}
                       alt={`${project.title} — ${project.tagline}`} width={1536} height={1024}
-                      sizes="(max-width: 700px) 85vw, (max-width: 1200px) 76vw, 960px" />
+                    sizes="(max-width: 700px) 84vw, (max-width: 1200px) 52vw, 730px" />
                   </button>
                   <Caption project={project} onOpen={onOpen} />
                 </article>

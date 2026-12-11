@@ -4,7 +4,7 @@ import {
   ArrowUpToLine, BriefcaseBusiness, Github, Globe, History,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import TechStack from "./TechStack";
 import ExperienceSection from "./ExperienceSection";
 import ContactSection from "./ContactSection";
@@ -70,7 +70,7 @@ function ProjectDialog({
       data-lenis-prevent
     >
       {project && (
-        <div className="project-dialog-content">
+        <div className="project-dialog-content" style={{ "--project-ink": project.accent } as CSSProperties}>
           <button
             className="dialog-close"
             onClick={onClose}
@@ -78,6 +78,11 @@ function ProjectDialog({
           >
             <span /> <span />
           </button>
+          <header className="project-notes-heading">
+            <span className="project-medium">{project.category}</span>
+            <h2 id="project-dialog-title">{project.title}{project.titleAccent && ` ${project.titleAccent}`}</h2>
+            <p>{project.shortDescription}</p>
+          </header>
           <div className={`dialog-cover cover-${project.slug}`}>
             <PortfolioImage
               src={project.cover}
@@ -90,12 +95,6 @@ function ProjectDialog({
             />
           </div>
           <div className="dialog-copy">
-            <span className="eyebrow">{project.category}</span>
-            <h2 id="project-dialog-title">
-              {project.title}
-              {project.titleAccent && ` ${project.titleAccent}`}
-            </h2>
-            <p className="dialog-intro">{project.shortDescription}</p>
             <p>{project.description}</p>
             <div className="dialog-facts">
               <div>
