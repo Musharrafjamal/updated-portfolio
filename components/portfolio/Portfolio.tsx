@@ -136,6 +136,31 @@ export default function Portfolio() {
   const root = useRef<HTMLDivElement>(null);
   const [project, setProject] = useState<SelectedProject | null>(null);
 
+  useEffect(() => {
+    const pockets = root.current?.querySelectorAll<HTMLElement>(".project-pocket");
+    if (!pockets || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const pocket = entry.target as HTMLElement;
+        const revealHeight = entry.boundingClientRect.height * 0.55;
+        const viewportHeight = entry.rootBounds?.height ?? window.innerHeight;
+        if (entry.isIntersecting && (entry.intersectionRatio >= 0.55 || revealHeight > viewportHeight)) {
+          pocket.dataset.fold = "open";
+        } else if (!entry.isIntersecting) {
+          pocket.dataset.fold = "closed";
+        }
+      }
+    }, { threshold: [0, 0.55] });
+    pockets.forEach((pocket) => {
+      pocket.dataset.fold = "closed";
+      observer.observe(pocket);
+    });
+    return () => {
+      observer.disconnect();
+      pockets.forEach((pocket) => delete pocket.dataset.fold);
+    };
+  }, []);
+
   return (
     <div ref={root} className="portfolio" id="top" tabIndex={-1}>
       <PortfolioMotion root={root} />
@@ -156,10 +181,6 @@ export default function Portfolio() {
           <div className="project-gallery page-container">
             {selectedProjects.map((item) => (
               <article className={`project-card cover-${item.slug}`} key={item.slug}>
-                <div className="project-tab">
-                  <item.Icon size={14} aria-hidden="true" />
-                  {item.category}
-                </div>
                 <div className="project-sheet">
                   <div className="project-pocket">
                     {item.slug === "revizer" ? (
@@ -186,36 +207,36 @@ export default function Portfolio() {
                       </button>
                     )}
                     <div className="folder-hinge" aria-hidden="true">
-                      <span className="folder-shadow" />
-                      <span className="folder-flap" />
+                      <span className="folder-flap"><item.Icon aria-hidden="true" /></span>
                     </div>
                   </div>
                   <div className="project-caption">
-                    <h3>{item.title}{item.titleAccent && ` ${item.titleAccent}`}</h3>
-                    <p>{item.shortDescription}</p>
-                    <div className="project-actions">
+                    <span className="project-category">{item.category}</span>
+                    <h3>
                       <button
                         type="button"
-                        className="project-open"
+                        className="project-title-link"
                         onClick={() => setProject(item)}
                         aria-label={`Read project notes for ${item.title}`}
                         aria-haspopup="dialog"
                       >
-                        <BookOpenText size={16} aria-hidden="true" /> Project notes
+                        {item.title}{item.titleAccent && ` ${item.titleAccent}`}
+                        <BookOpenText size={16} aria-hidden="true" />
                       </button>
-                      {item.slug === "revizer" && (
-                        <a
-                          className="revizer-visit text-link"
-                          href={item.cta.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label="Visit Revizer (opens in a new tab)"
-                        >
-                          <Globe size={15} aria-hidden="true" />
-                          <span className="text-link-label">Visit Revizer</span>
-                        </a>
-                      )}
-                    </div>
+                    </h3>
+                    <p>{item.shortDescription}</p>
+                    {item.slug === "revizer" && (
+                      <a
+                        className="revizer-visit text-link"
+                        href={item.cta.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Visit Revizer (opens in a new tab)"
+                      >
+                        <Globe size={15} aria-hidden="true" />
+                        <span className="text-link-label">Visit Revizer</span>
+                      </a>
+                    )}
                   </div>
                 </div>
               </article>
