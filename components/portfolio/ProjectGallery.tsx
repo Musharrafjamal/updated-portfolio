@@ -63,7 +63,10 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
     if (!rail) return;
     viewport.scrollLeft = 0;
     let travel = 0;
-    let displayed = -1;
+    let target = 0;
+    let displayed = 0;
+    let animation = 0;
+    let lastPaint = 0;
     let current = -1;
     let touching = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -77,22 +80,42 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
     };
     const scheduleSettle = () => {
       clearTimeout(timer);
-      if (!touching && displayed > 0 && displayed < last) timer = setTimeout(settle, 180);
+      if (!touching && target > 0 && target < last) timer = setTimeout(settle, 180);
     };
-    const render = () => {
-      const frame = Math.max(0, Math.min(1, position())) * last;
-      if (frame === displayed) return;
-      displayed = frame;
+    const draw = (frame: number) => {
       rail.style.setProperty("--frame", String(frame));
       const next = Math.round(frame);
       // The rail changes its active hit target at halfway. Commit the count at alignment.
-      if (current === -1 || Math.abs(frame - next) * travel / last <= 1) setSettled(next);
+      if (current === -1 || (frame === target && Math.abs(frame - next) * travel / last <= 1)) {
+        setSettled(next);
+      }
       if (next === current) return;
       current = next;
       if (viewport.contains(document.activeElement) && viewport !== document.activeElement) {
         viewport.focus({ preventScroll: true });
       }
       setActive(next);
+    };
+    const animate = (now: number) => {
+      const elapsed = Math.min(now - lastPaint, 50);
+      lastPaint = now;
+      // Blend uneven touch-scroll events over a few frames without adding momentum.
+      displayed += (target - displayed) * (1 - Math.exp(-elapsed / 36));
+      if (Math.abs(target - displayed) < 0.0015) displayed = target;
+      draw(displayed);
+      animation = displayed === target ? 0 : requestAnimationFrame(animate);
+    };
+    const render = () => {
+      const frame = Math.max(0, Math.min(1, position())) * last;
+      if (frame === target && current !== -1) return;
+      target = frame;
+      if (current === -1) {
+        displayed = frame;
+        draw(frame);
+      } else if (!animation) {
+        lastPaint = performance.now();
+        animation = requestAnimationFrame(animate);
+      }
     };
     const measure = () => {
       travel = Math.max(1, section.offsetHeight - scene.offsetHeight);
@@ -116,6 +139,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
     measure();
     return () => {
       clearTimeout(timer);
+      cancelAnimationFrame(animation);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("touchend", onTouch);

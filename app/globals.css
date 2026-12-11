@@ -229,6 +229,8 @@ img {
 }
 .filmstrip-runway[data-sequence] {
   --frame-width: min(70%, 860px, calc((100svh - 190px) * 1.5));
+  --project-turn: 47deg;
+  --project-depth: 360px;
   height: calc(100svh + var(--steps) * clamp(320px, 80svh, 800px));
 }
 .filmstrip-runway[data-sequence] .filmstrip-stage {
@@ -257,6 +259,9 @@ img {
   /* Every cover shares the center position. Its distance sets angle, depth and parallax. */
   --offset: calc(var(--slide-index) - var(--frame, 0));
   --distance: min(2, max(var(--offset), -1 * var(--offset)));
+  --near: min(1, var(--distance));
+  --recession: calc(var(--near) * var(--near) * (3 - 2 * var(--near)));
+  --side: clamp(-1, calc(var(--offset) / max(.001, var(--distance))), 1);
   grid-area: 1 / 1;
   display: grid;
   grid-template-rows: auto 1fr;
@@ -264,9 +269,9 @@ img {
 .filmstrip-runway[data-sequence] .project-frame .project-media {
   z-index: calc(6 - var(--distance) * 2);
   transform: perspective(1200px)
-    translate3d(calc(var(--offset) * 81%), calc(var(--distance) * 14px), calc(var(--distance) * -245px))
-    rotateY(clamp(-42deg, calc(var(--offset) * -42deg), 42deg));
-  opacity: clamp(0, calc(1 - var(--distance) * .59), 1);
+    translate3d(calc(var(--offset) * 86%), calc(var(--recession) * 22px), calc(-1 * var(--recession) * var(--project-depth)))
+    rotateY(calc(-1 * var(--side) * var(--recession) * var(--project-turn)));
+  opacity: max(0, calc(1 - var(--recession) * .66 - max(0, var(--distance) - 1) * .6));
 }
 .filmstrip-runway[data-sequence] .project-frame .project-media > img {
   transform: translateX(clamp(-2%, calc(var(--offset) * -2%), 2%)) scale(calc(1 + .055 * var(--distance)));
@@ -558,7 +563,11 @@ img {
 }
 @media (max-width: 700px) {
   .project-heading h2 { font-size: clamp(44px, 14vw, 60px); }
-  .filmstrip-runway[data-sequence] { --frame-width: min(calc(100% - 14px), calc((100svh - 190px) * 1.5)); }
+  .filmstrip-runway[data-sequence] {
+    --frame-width: min(calc(100% - 14px), calc((100svh - 190px) * 1.5));
+    --project-turn: 34deg;
+    --project-depth: 390px;
+  }
   .filmstrip-runway[data-sequence] .filmstrip-window { margin-inline: -20px; }
   .filmstrip-runway[data-sequence] .project-filmstrip { width: min(calc(100% - 54px), calc((100svh - 190px) * 1.5)); }
   .project-caption h3 { font-size: clamp(36px, 9vw, 50px); }

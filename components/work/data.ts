@@ -61,7 +61,7 @@ export const projects: Project[] = [
     status: "Demo & trial",
     accent: "#BCF7A0",
     image: {
-      src: "/projects/greenloom-cover-v3.webp",
+      src: "/projects/greenloom-cover-v4.webp",
       width: 1536,
       height: 1024,
       alt: "Greenloom audit trail with matched payouts, exceptions, and human approval states",
@@ -94,10 +94,10 @@ export const projects: Project[] = [
     status: "Production · Open Source",
     accent: "#3B82F6",
     image: {
-      src: "/mockups/snaplock.png",
-      width: 1672,
-      height: 941,
-      alt: "Snaplock",
+      src: "/projects/snaplock-cover-v2.webp",
+      width: 1536,
+      height: 1024,
+      alt: "Snaplock backup history showing PostgreSQL and MongoDB databases",
     },
     stack: ["MongoDB", "PostgreSQL", "Encrypted backups", "S3 · R2"],
     platforms: null,
