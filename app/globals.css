@@ -254,16 +254,8 @@ img {
   color: #677353;
   stroke-width: 1.25;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .project-pocket[data-fold] .folder-hinge { display: block; }
-  .project-pocket[data-fold="open"] .folder-flap {
-    animation: open-project-folder 460ms cubic-bezier(.32, .05, .2, 1) both;
-  }
-  @keyframes open-project-folder {
-    from { transform: rotateY(-5deg); }
-    to { transform: rotateY(-91deg); }
-  }
-  .project-pocket:focus-within .folder-hinge { visibility: hidden; }
+.project-pocket:has(:focus-visible) .folder-hinge {
+  visibility: hidden;
 }
 .project-media {
   position: relative;
@@ -483,9 +475,6 @@ img {
   color: #555d50;
 }
 .project-title-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -494,10 +483,10 @@ img {
   font: inherit;
   letter-spacing: inherit;
   text-align: left;
+  text-underline-offset: .12em;
 }
-.project-title-link svg {
-  flex-shrink: 0;
-  color: #647156;
+.project-title-link:focus-visible {
+  text-decoration: underline 1px;
 }
 .revizer-visit {
   display: inline-flex;
@@ -511,7 +500,7 @@ img {
 }
 @media (hover: hover) and (pointer: fine) {
   .project-media:hover { outline-color: #a4ae8e; }
-  .project-title-link:hover { color: #54663b; }
+  .project-title-link:hover { color: #54663b; text-decoration: underline 1px; }
 }
 @media (max-width: 700px) {
   .project-heading h2 { font-size: clamp(44px, 14vw, 60px); }

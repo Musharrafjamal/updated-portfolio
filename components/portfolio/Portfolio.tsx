@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowUpToLine, BookOpenText, BriefcaseBusiness, Github, Globe, History,
+  ArrowUpToLine, BriefcaseBusiness, Github, Globe, History,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type RefObject } from "react";
@@ -136,31 +136,6 @@ export default function Portfolio() {
   const root = useRef<HTMLDivElement>(null);
   const [project, setProject] = useState<SelectedProject | null>(null);
 
-  useEffect(() => {
-    const pockets = root.current?.querySelectorAll<HTMLElement>(".project-pocket");
-    if (!pockets || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        const pocket = entry.target as HTMLElement;
-        const revealHeight = entry.boundingClientRect.height * 0.55;
-        const viewportHeight = entry.rootBounds?.height ?? window.innerHeight;
-        if (entry.isIntersecting && (entry.intersectionRatio >= 0.55 || revealHeight > viewportHeight)) {
-          pocket.dataset.fold = "open";
-        } else if (!entry.isIntersecting) {
-          pocket.dataset.fold = "closed";
-        }
-      }
-    }, { threshold: [0, 0.55] });
-    pockets.forEach((pocket) => {
-      pocket.dataset.fold = "closed";
-      observer.observe(pocket);
-    });
-    return () => {
-      observer.disconnect();
-      pockets.forEach((pocket) => delete pocket.dataset.fold);
-    };
-  }, []);
-
   return (
     <div ref={root} className="portfolio" id="top" tabIndex={-1}>
       <PortfolioMotion root={root} />
@@ -221,7 +196,6 @@ export default function Portfolio() {
                         aria-haspopup="dialog"
                       >
                         {item.title}{item.titleAccent && ` ${item.titleAccent}`}
-                        <BookOpenText size={16} aria-hidden="true" />
                       </button>
                     </h3>
                     <p>{item.shortDescription}</p>

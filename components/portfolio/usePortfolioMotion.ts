@@ -310,6 +310,16 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
         const tick = (time: number) => activeLenis.raf(time * 1000);
         gsap.ticker.add(tick);
 
+        select(".project-pocket").forEach((pocket) => {
+          // Measure the stationary artwork so the same scroll position always gives the same angle.
+          gsap.fromTo(pocket.querySelector(".folder-flap"), { rotationY: -5 }, {
+            rotationY: -91,
+            ease: "none",
+            scrollTrigger: { trigger: pocket, start: "top 83%", end: "center 47%", scrub: true },
+          });
+          gsap.set(pocket.querySelector(".folder-hinge"), { display: "block" });
+        });
+
         select<HTMLElement>("[data-reveal]").forEach((item) => {
           gsap.from(item, {
             y: 65,
