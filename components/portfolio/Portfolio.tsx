@@ -161,29 +161,35 @@ export default function Portfolio() {
                   {item.category}
                 </div>
                 <div className="project-sheet">
-                  {item.slug === "revizer" ? (
-                    <ProjectFilm
-                      onOpenDetails={() => setProject(item)}
-                      detailsOpen={project !== null}
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      className="project-media"
-                      onClick={() => setProject(item)}
-                      aria-label={`Explore ${item.title}`}
-                      aria-haspopup="dialog"
-                    >
-                      <PortfolioImage
-                        src={item.cover}
-                        fallbackLabel={item.title}
-                        alt={`${item.title} — ${item.tagline}`}
-                        width={1536}
-                        height={1024}
-                        sizes="(max-width: 700px) calc(100vw - 64px), (max-width: 1600px) 46vw, 700px"
+                  <div className="project-pocket">
+                    {item.slug === "revizer" ? (
+                      <ProjectFilm
+                        onOpenDetails={() => setProject(item)}
+                        detailsOpen={project !== null}
                       />
-                    </button>
-                  )}
+                    ) : (
+                      <button
+                        type="button"
+                        className="project-media"
+                        onClick={() => setProject(item)}
+                        aria-label={`Explore ${item.title}`}
+                        aria-haspopup="dialog"
+                      >
+                        <PortfolioImage
+                          src={item.cover}
+                          fallbackLabel={item.title}
+                          alt={`${item.title} — ${item.tagline}`}
+                          width={1536}
+                          height={1024}
+                          sizes="(max-width: 700px) calc(100vw - 64px), (max-width: 1600px) 46vw, 700px"
+                        />
+                      </button>
+                    )}
+                    <div className="folder-hinge" aria-hidden="true">
+                      <span className="folder-shadow" />
+                      <span className="folder-flap" />
+                    </div>
+                  </div>
                   <div className="project-caption">
                     <h3>{item.title}{item.titleAccent && ` ${item.titleAccent}`}</h3>
                     <p>{item.shortDescription}</p>

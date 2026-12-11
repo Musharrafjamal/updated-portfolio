@@ -310,6 +310,23 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
         const tick = (time: number) => activeLenis.raf(time * 1000);
         gsap.ticker.add(tick);
 
+        select(".project-pocket").forEach((pocket) => {
+          // Measure the stationary pocket so reversing scroll retraces the same fold.
+          gsap.timeline({
+            defaults: { duration: 1, ease: "sine.inOut" },
+            scrollTrigger: {
+              trigger: pocket,
+              start: "top 96%",
+              end: "center 55%",
+              scrub: .18,
+            },
+          })
+            .fromTo(pocket.querySelector(".folder-flap"),
+              { rotationX: -5 }, { rotationX: -86 }, 0)
+            .fromTo(pocket.querySelector(".folder-shadow"),
+              { scaleY: 1, opacity: .9 }, { scaleY: .1, opacity: .45, ease: "sine.in" }, 0);
+        });
+
         select<HTMLElement>("[data-reveal]").forEach((item) => {
           gsap.from(item, {
             y: 65,
