@@ -9,12 +9,9 @@ import TechStack from "./TechStack";
 import ExperienceSection from "./ExperienceSection";
 import ContactSection from "./ContactSection";
 import KeyboardHero from "./KeyboardHero";
-import ProjectFilm from "./ProjectFilm";
+import ProjectGallery from "./ProjectGallery";
 import PortfolioImage from "./PortfolioImage";
-import {
-  selectedProjects,
-  type SelectedProject,
-} from "./portfolio-data";
+import type { SelectedProject } from "./portfolio-data";
 const PortfolioMotion = dynamic<{ root: RefObject<HTMLDivElement> }>(
   // Decorative motion must not take down the page if its download fails.
   () => import("./PortfolioMotion").catch(() => ({ default: () => null })),
@@ -63,7 +60,10 @@ function ProjectDialog({
       ref={ref}
       className="project-dialog"
       aria-labelledby="project-dialog-title"
-      onClose={onClose}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -153,69 +153,7 @@ export default function Portfolio() {
             <span className="eyebrow"><span className="section-number">01 /</span> Portfolio</span>
             <h2 id="work-title">Selected <em>work.</em></h2>
           </header>
-          <div className="project-gallery page-container">
-            {selectedProjects.map((item) => (
-              <article className={`project-card cover-${item.slug}`} key={item.slug}>
-                <div className="project-sheet">
-                  <div className="project-pocket">
-                    {item.slug === "revizer" ? (
-                      <ProjectFilm
-                        onOpenDetails={() => setProject(item)}
-                        detailsOpen={project !== null}
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        className="project-media"
-                        onClick={() => setProject(item)}
-                        aria-label={`Explore ${item.title}`}
-                        aria-haspopup="dialog"
-                      >
-                        <PortfolioImage
-                          src={item.cover}
-                          fallbackLabel={item.title}
-                          alt={`${item.title} — ${item.tagline}`}
-                          width={1536}
-                          height={1024}
-                          sizes="(max-width: 700px) calc(100vw - 64px), (max-width: 1600px) 46vw, 700px"
-                        />
-                      </button>
-                    )}
-                    <div className="folder-hinge" aria-hidden="true">
-                      <span className="folder-flap"><item.Icon aria-hidden="true" /></span>
-                    </div>
-                  </div>
-                  <div className="project-caption">
-                    <span className="project-category">{item.category}</span>
-                    <h3>
-                      <button
-                        type="button"
-                        className="project-title-link"
-                        onClick={() => setProject(item)}
-                        aria-label={`Read project notes for ${item.title}`}
-                        aria-haspopup="dialog"
-                      >
-                        {item.title}{item.titleAccent && ` ${item.titleAccent}`}
-                      </button>
-                    </h3>
-                    <p>{item.shortDescription}</p>
-                    {item.slug === "revizer" && (
-                      <a
-                        className="revizer-visit text-link"
-                        href={item.cta.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Visit Revizer (opens in a new tab)"
-                      >
-                        <Globe size={15} aria-hidden="true" />
-                        <span className="text-link-label">Visit Revizer</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+          <ProjectGallery onOpen={setProject} detailsOpen={project !== null} />
         </section>
 
         <div className="craft-marquee" aria-hidden="true">

@@ -1,21 +1,8 @@
-import {
-  BookOpen, DatabaseBackup, Folder,
-  Scale, Wheat, Wrench, type LucideIcon,
-} from "lucide-react";
 import { projects } from "@/components/work/data";
 import { projectCovers } from "./portfolio-media";
 
-const projectIcons: Record<string, LucideIcon> = {
-  revizer: BookOpen,
-  greenloom: Scale,
-  snaplock: DatabaseBackup,
-  mistribulao: Wrench,
-  millet: Wheat,
-};
-
 export const selectedProjects = projects.map((project, index) => ({
   ...project,
-  Icon: projectIcons[project.slug] ?? Folder,
   number: String(index + 1).padStart(2, "0"),
   cover: projectCovers[project.slug],
   category: [

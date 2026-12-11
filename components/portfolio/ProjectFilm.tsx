@@ -184,7 +184,7 @@ export default function ProjectFilm({
           fill
           placeholder="blur"
           quality={82}
-          sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1600px) 70vw, 1080px"
+          sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1200px) calc(100vw - 80px), (max-width: 1552px) calc(100vw - 112px), 1440px"
         />
       </span>
       {hydrated && (
