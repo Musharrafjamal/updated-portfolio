@@ -46,6 +46,7 @@
   transform: rotate(-11deg) translateY(9%);
 }
 .nav-key:nth-child(2) {
+  --wake-delay: 40ms;
   --top: #edffab;
   --edge: #cfed69;
   --side: #adc44b;
@@ -53,6 +54,7 @@
   transform: translateY(-11%);
 }
 .nav-key:nth-child(3) {
+  --wake-delay: 80ms;
   --top: #4a4d45;
   --edge: #272a24;
   --side: #191b16;
@@ -61,6 +63,7 @@
   transform: rotate(5deg) translateY(6%);
 }
 .nav-key:last-child {
+  --wake-delay: 120ms;
   --top: #f4ead6;
   --edge: #dfd1b6;
   --side: #bbae92;
@@ -177,19 +180,6 @@
     line-height: 1.08;
   }
 }
-@keyframes key-land {
-  from {
-    translate: 0 -40px;
-    rotate: 15deg;
-    opacity: 0;
-  }
-}
-@keyframes intro-arrive {
-  from {
-    transform: translateY(20px);
-    opacity: 0;
-  }
-}
 @keyframes keys-exit {
   to {
     rotate: 14deg;
@@ -197,20 +187,17 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .nav-key {
-    animation: key-land 0.85s var(--ease) backwards;
+  .key-face {
+    translate: 0 0;
+    transition-property: transform, translate;
+    transition-duration: 320ms, 380ms;
+    transition-delay: 0s, var(--wake-delay, 0s);
   }
-  .nav-key:nth-child(2) {
-    animation-delay: 90ms;
-  }
-  .nav-key:nth-child(3) {
-    animation-delay: 180ms;
-  }
-  .nav-key:last-child {
-    animation-delay: 270ms;
-  }
-  .keyboard-hero h1 {
-    animation: intro-arrive 0.85s var(--ease) backwards;
+  /* Only the caps move on first paint. A press interrupts their lift immediately. */
+  @starting-style {
+    .key-face {
+      translate: 0 14%;
+    }
   }
   @supports (animation-timeline: view()) {
     .key-row {
