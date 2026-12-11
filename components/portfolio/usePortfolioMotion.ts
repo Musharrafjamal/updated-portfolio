@@ -306,6 +306,11 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
           activeLenis.scrollTo(top - padding);
         };
         element.addEventListener("click", navigate);
+        const navigateFilmstrip = (event: Event) => {
+          event.preventDefault();
+          activeLenis.scrollTo((event as CustomEvent<number>).detail, { immediate: true });
+        };
+        element.addEventListener("filmstrip:navigate", navigateFilmstrip);
         activeLenis.on("scroll", ScrollTrigger.update);
         const tick = (time: number) => activeLenis.raf(time * 1000);
         gsap.ticker.add(tick);
@@ -441,6 +446,7 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
           gsap.ticker.remove(tick);
           activeLenis.destroy();
           element.removeEventListener("click", navigate);
+          element.removeEventListener("filmstrip:navigate", navigateFilmstrip);
           lenis = undefined;
           resizeObserver.disconnect();
           dialogObserver.disconnect();

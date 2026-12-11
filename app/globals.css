@@ -198,17 +198,19 @@ img {
   margin-bottom: clamp(22px, 2.5vw, 36px);
   border-bottom: 1px solid var(--line);
 }
+.filmstrip-window {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #9ca58f transparent;
+}
 .project-filmstrip {
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: clamp(12px, 1.8vw, 26px);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  padding-bottom: 14px;
-  scrollbar-width: thin;
-  scrollbar-color: #9ca58f transparent;
+  gap: var(--frame-gap, clamp(12px, 1.8vw, 26px));
+  padding-block: 4px 14px;
 }
 .project-frame {
   flex: 0 0 43%;
@@ -216,7 +218,7 @@ img {
   scroll-snap-align: start;
 }
 .project-frame:last-child { scroll-snap-align: end; }
-.project-filmstrip:focus-visible {
+.filmstrip-window:focus-visible {
   outline: 2px solid #65743d;
   outline-offset: 4px;
 }
@@ -243,7 +245,58 @@ img {
 .filmstrip-controls button:disabled { opacity: .38; }
 .filmstrip-controls button:active:not(:disabled) { box-shadow: var(--control-pressed); }
 @media (prefers-reduced-motion: no-preference) {
-  .project-filmstrip { scroll-behavior: smooth; }
+  .filmstrip-window { scroll-behavior: smooth; }
+}
+.filmstrip-runway[data-sequence] {
+  --frame-width: min(85%, 960px, calc((100svh - 252px) * 1.5));
+  --frame-gap: clamp(16px, 2.2vw, 36px);
+  height: calc(100svh + var(--steps) * clamp(240px, 54svh, 520px));
+}
+.filmstrip-runway[data-sequence] .filmstrip-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.filmstrip-runway[data-sequence] .filmstrip-window {
+  overflow: clip;
+  scroll-snap-type: none;
+}
+.filmstrip-runway[data-sequence] .project-filmstrip {
+  width: var(--frame-width);
+  margin-inline: auto;
+  transform: translateX(calc(var(--frame) * (-100% - var(--frame-gap))));
+  transition: transform 580ms cubic-bezier(.2, .82, .26, 1.07);
+  transition-timing-function: linear(0, .29 10%, .65 22%, .90 36%, 1.012 53%, 1.018 64%, 1.004 82%, 1);
+}
+.filmstrip-runway[data-sequence] .project-frame {
+  flex-basis: 100%;
+  transition: opacity 240ms ease;
+}
+.filmstrip-runway[data-sequence] .project-frame[inert] { opacity: .54; }
+.filmstrip-runway[data-sequence] .filmstrip-controls {
+  align-self: center;
+  align-items: center;
+  width: var(--frame-width);
+}
+.filmstrip-position {
+  margin-right: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+  color: #59654c;
+}
+@media (max-height: 540px) and (min-width: 540px) {
+  .filmstrip-runway[data-sequence] { --frame-width: min(88%, 940px); }
+  .filmstrip-runway[data-sequence] .project-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(16px, 3vw, 40px);
+  }
+  .filmstrip-runway[data-sequence] .project-media { max-height: 62svh; }
 }
 .project-media {
   position: relative;
