@@ -213,7 +213,7 @@ img {
   padding-block: 4px 14px;
 }
 .project-frame {
-  flex: 0 0 43%;
+  flex: 0 0 83%;
   min-width: 0;
   scroll-snap-align: start;
 }
@@ -226,31 +226,13 @@ img {
   outline: 3px solid #65743d;
   outline-offset: -3px;
 }
-.filmstrip-controls {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 12px;
-}
-.filmstrip-controls button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid #c4cbb8;
-  border-radius: 50%;
-  background: var(--surface-wash), #eff0e7;
-  box-shadow: var(--chip-shadow);
-}
-.filmstrip-controls button:disabled { opacity: .38; }
-.filmstrip-controls button:active:not(:disabled) { box-shadow: var(--control-pressed); }
 @media (prefers-reduced-motion: no-preference) {
   .filmstrip-window { scroll-behavior: smooth; }
 }
 .filmstrip-runway[data-sequence] {
   --frame-width: min(85%, 960px, calc((100svh - 252px) * 1.5));
   --frame-gap: clamp(16px, 2.2vw, 36px);
-  height: calc(100svh + var(--steps) * clamp(240px, 54svh, 520px));
+  height: calc(100svh + var(--steps) * clamp(320px, 80svh, 800px));
 }
 .filmstrip-runway[data-sequence] .filmstrip-stage {
   position: sticky;
@@ -267,22 +249,19 @@ img {
 .filmstrip-runway[data-sequence] .project-filmstrip {
   width: var(--frame-width);
   margin-inline: auto;
-  transform: translateX(calc(var(--frame) * (-100% - var(--frame-gap))));
-  transition: transform 580ms cubic-bezier(.2, .82, .26, 1.07);
-  transition-timing-function: linear(0, .29 10%, .65 22%, .90 36%, 1.012 53%, 1.018 64%, 1.004 82%, 1);
+  transform: translate3d(calc(var(--frame, 0) * (-100% - var(--frame-gap))), 0, 0);
 }
 .filmstrip-runway[data-sequence] .project-frame {
   flex-basis: 100%;
   transition: opacity 240ms ease;
 }
 .filmstrip-runway[data-sequence] .project-frame[inert] { opacity: .54; }
-.filmstrip-runway[data-sequence] .filmstrip-controls {
+.filmstrip-runway[data-sequence] .filmstrip-position {
   align-self: center;
-  align-items: center;
   width: var(--frame-width);
 }
 .filmstrip-position {
-  margin-right: auto;
+  margin-top: 12px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   letter-spacing: .06em;
@@ -540,7 +519,6 @@ img {
 }
 @media (max-width: 700px) {
   .project-heading h2 { font-size: clamp(44px, 14vw, 60px); }
-  .project-frame { flex-basis: 83%; }
   .featured-project .project-caption { display: block; }
   .featured-project .revizer-visit { margin-top: 6px; }
   .film-controls { right: 12px; bottom: 12px; }

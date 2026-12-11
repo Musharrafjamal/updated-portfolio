@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Globe } from "lucide-react";
+import { Globe } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import PortfolioImage from "./PortfolioImage";
 import ProjectFilm from "./ProjectFilm";
@@ -31,14 +31,19 @@ function Caption({ project, onOpen }: { project: SelectedProject; onOpen: OpenNo
   );
 }
 
+function alignProject(section: HTMLElement, travel: number, index: number) {
+  const top = window.scrollY + section.getBoundingClientRect().top + travel * index / (frames.length - 1);
+  if (Math.abs(window.scrollY - top) <= 1) return;
+  const request = new CustomEvent("filmstrip:navigate", { detail: top, bubbles: true, cancelable: true });
+  if (section.dispatchEvent(request)) window.scrollTo({ top, behavior: "smooth" });
+}
+
 export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNotes; detailsOpen: boolean }) {
   const runway = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const [sequence, setSequence] = useState(false);
   const [active, setActive] = useState(0);
-  const [atStart, setAtStart] = useState(true);
-  const [atEnd, setAtEnd] = useState(false);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 280px)");
@@ -53,12 +58,32 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
     const scene = stage.current;
     const viewport = strip.current;
     if (!sequence || !section || !scene || !viewport) return;
+    const rail = viewport.querySelector<HTMLElement>(".project-filmstrip");
+    if (!rail) return;
     viewport.scrollLeft = 0;
     let travel = 0;
+    let displayed = -1;
     let current = -1;
-    const update = () => {
-      const progress = Math.max(0, Math.min(1, -section.getBoundingClientRect().top / travel));
-      const next = Math.round(progress * (frames.length - 1));
+    let touching = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const last = frames.length - 1;
+
+    const position = () => -section.getBoundingClientRect().top / travel;
+    const settle = () => {
+      const progress = position();
+      if (touching || progress <= 0 || progress >= 1 || document.querySelector("dialog[open]")) return;
+      alignProject(section, travel, Math.round(progress * last));
+    };
+    const scheduleSettle = () => {
+      clearTimeout(timer);
+      if (!touching && displayed > 0 && displayed < last) timer = setTimeout(settle, 180);
+    };
+    const render = () => {
+      const frame = Math.max(0, Math.min(1, position())) * last;
+      if (frame === displayed) return;
+      displayed = frame;
+      rail.style.setProperty("--frame", String(frame));
+      const next = Math.round(frame);
       if (next === current) return;
       current = next;
       if (viewport.contains(document.activeElement) && viewport !== document.activeElement) {
@@ -68,25 +93,51 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
     };
     const measure = () => {
       travel = Math.max(1, section.offsetHeight - scene.offsetHeight);
-      update();
+      render();
+    };
+    const onScroll = () => {
+      render();
+      scheduleSettle();
+    };
+    const onTouch = (event: TouchEvent) => {
+      touching = event.touches.length > 0;
+      scheduleSettle();
     };
     const observer = new ResizeObserver(measure);
     observer.observe(section);
     observer.observe(scene);
-    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("touchend", onTouch, { passive: true });
+    window.addEventListener("touchcancel", onTouch, { passive: true });
     measure();
     return () => {
-      window.removeEventListener("scroll", update);
+      clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchend", onTouch);
+      window.removeEventListener("touchcancel", onTouch);
       observer.disconnect();
+      rail.style.removeProperty("--frame");
     };
   }, [sequence]);
 
   useEffect(() => {
     const track = strip.current;
     if (sequence || !track) return;
+    const cards = Array.from(track.querySelectorAll<HTMLElement>(".project-frame"));
     const update = () => {
-      setAtStart(track.scrollLeft <= 2);
-      setAtEnd(track.scrollWidth - track.clientWidth - track.scrollLeft <= 2);
+      const max = track.scrollWidth - track.clientWidth;
+      let nearest = 0;
+      let distance = Infinity;
+      cards.forEach((card, index) => {
+        const gap = Math.abs(Math.min(card.offsetLeft, max) - track.scrollLeft);
+        if (gap < distance) {
+          nearest = index;
+          distance = gap;
+        }
+      });
+      setActive(nearest);
     };
     const resize = new ResizeObserver(update);
     resize.observe(track);
@@ -105,9 +156,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
       const section = runway.current;
       const index = Math.max(0, Math.min(frames.length - 1, active + (forward ? 1 : -1)));
       const travel = section.offsetHeight - stage.current.offsetHeight;
-      const top = window.scrollY + section.getBoundingClientRect().top + travel * index / (frames.length - 1);
-      const request = new CustomEvent("filmstrip:navigate", { detail: top, bubbles: true, cancelable: true });
-      if (section.dispatchEvent(request)) window.scrollTo({ top, behavior: "instant" });
+      alignProject(section, travel, index);
       return;
     }
     const max = track.scrollWidth - track.clientWidth;
@@ -127,7 +176,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
         </article>
       )}
       <div ref={runway} className="filmstrip-runway" data-sequence={sequence || undefined}
-        style={{ "--frame": active, "--steps": frames.length - 1 } as CSSProperties}>
+        style={{ "--steps": frames.length - 1 } as CSSProperties}>
         <div className="filmstrip-stage" ref={stage}>
           <div ref={strip} id="project-filmstrip" className="filmstrip-window" role="region"
             aria-label="More selected projects" tabIndex={0} data-lenis-prevent-horizontal
@@ -151,15 +200,10 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
               ))}
             </div>
           </div>
-          <div className="filmstrip-controls">
-            {sequence && <span className="filmstrip-position" aria-label={`Project ${active + 1} of ${frames.length}`}>
-              {String(active + 1).padStart(2, "0")} / {String(frames.length).padStart(2, "0")}
-            </span>}
-            <button type="button" aria-label="Previous project" aria-controls="project-filmstrip"
-              disabled={sequence ? active === 0 : atStart} onClick={() => step(false)}><ArrowLeft size={18} aria-hidden="true" /></button>
-            <button type="button" aria-label="Next project" aria-controls="project-filmstrip"
-              disabled={sequence ? active === frames.length - 1 : atEnd} onClick={() => step(true)}><ArrowRight size={18} aria-hidden="true" /></button>
-          </div>
+          <p className="filmstrip-position">
+            <span className="sr-only">Project </span>
+            {String(active + 1).padStart(2, "0")} / {String(frames.length).padStart(2, "0")}
+          </p>
         </div>
       </div>
     </div>

@@ -308,7 +308,10 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
         element.addEventListener("click", navigate);
         const navigateFilmstrip = (event: Event) => {
           event.preventDefault();
-          activeLenis.scrollTo((event as CustomEvent<number>).detail, { immediate: true });
+          activeLenis.scrollTo((event as CustomEvent<number>).detail, {
+            duration: .48,
+            easing: (t) => t * t * (3 - 2 * t),
+          });
         };
         element.addEventListener("filmstrip:navigate", navigateFilmstrip);
         activeLenis.on("scroll", ScrollTrigger.update);
