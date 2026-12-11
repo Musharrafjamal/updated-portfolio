@@ -52,13 +52,20 @@
   --foot: #77872d;
   transform: translateY(-11%);
 }
-.nav-key:last-child {
+.nav-key:nth-child(3) {
   --top: #4a4d45;
   --edge: #272a24;
   --side: #191b16;
   --foot: #10120f;
   color: #fffef5;
-  transform: rotate(14deg) translateY(15%);
+  transform: rotate(5deg) translateY(6%);
+}
+.nav-key:last-child {
+  --top: #f4ead6;
+  --edge: #dfd1b6;
+  --side: #bbae92;
+  --foot: #978a70;
+  transform: rotate(12deg) translateY(16%);
 }
 .key-face {
   pointer-events: none;
@@ -96,9 +103,6 @@
   .nav-key:hover .key-face {
     transform: translateY(3%);
   }
-  .hero-resume:hover {
-    transform: translateY(-2px);
-  }
 }
 .nav-key:active .key-face {
   transform: translateY(11%);
@@ -121,7 +125,7 @@
   box-shadow: var(--chip-shadow);
 }
 .keyboard-hero h1 {
-  margin: 22px 0 36px;
+  margin: 22px 0 0;
   font-size: clamp(46px, min(8.3vw, 13svh), 142px);
   font-weight: 500;
   line-height: 0.99;
@@ -133,34 +137,16 @@
   font-size: 1.07em;
   letter-spacing: -0.045em;
 }
-.hero-resume {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 23px;
-  border-radius: 100px;
-  font-size: 14px;
-  font-weight: 550;
-  color: #fffef6;
-  background: linear-gradient(#41443e, #20231f 80%);
-  box-shadow:
-    inset 0 1px 1px #fff7,
-    inset 0 -1px 1px #0009,
-    0 2px 3px #25291a22,
-    0 7px 12px -5px #25291a50;
-  transition: transform 210ms var(--ease);
-}
-.hero-resume:active {
-  transform: translateY(1px);
-}
 
 @media (max-width: 760px) {
   .keyboard-hero {
     min-height: min(90svh, 740px);
   }
+  .key-row {
+    gap: clamp(6px, 2vw, 14px);
+  }
   .nav-key {
-    width: min(25vw, 124px);
+    width: min(20vw, 124px);
   }
   .key-intro img {
     width: 44px;
@@ -197,8 +183,11 @@
   .nav-key:nth-child(2) {
     animation-delay: 90ms;
   }
-  .nav-key:last-child {
+  .nav-key:nth-child(3) {
     animation-delay: 180ms;
+  }
+  .nav-key:last-child {
+    animation-delay: 270ms;
   }
   .keyboard-hero h1 {
     animation: intro-arrive 0.85s var(--ease) backwards;

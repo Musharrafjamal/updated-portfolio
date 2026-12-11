@@ -19,18 +19,26 @@ const keys = [
   { label: "Work", href: "#work", Icon: CodeXml },
   { label: "About", href: "#about", Icon: PersonalMark },
   { label: "Contact", href: "#contact", Icon: Mail },
+  { label: "Résumé", href: "/resume.pdf", Icon: FileText, newTab: true },
 ];
 
 export default function KeyboardHero() {
   return (
     <section id="intro" className="keyboard-hero" aria-labelledby="hero-title">
       <nav className="key-row" aria-label="Main navigation">
-        {keys.map(({ label, href, Icon }) => (
-          <a key={href} className="nav-key" href={href}>
+        {keys.map(({ label, href, Icon, newTab }) => (
+          <a
+            key={href}
+            className="nav-key"
+            href={href}
+            target={newTab ? "_blank" : undefined}
+            rel={newTab ? "noopener noreferrer" : undefined}
+          >
             <span className="key-face">
               <Icon aria-hidden="true" />
               {label}
             </span>
+            {newTab && <span className="sr-only"> (opens in a new tab)</span>}
           </a>
         ))}
       </nav>
@@ -50,15 +58,6 @@ export default function KeyboardHero() {
         <br />
         <em>Designer at heart.</em>
       </h1>
-      <a
-        className="hero-resume"
-        href="/resume.pdf"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <FileText size={17} aria-hidden="true" /> View résumé
-        <span className="sr-only"> (opens in a new tab)</span>
-      </a>
     </section>
   );
 }

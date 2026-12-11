@@ -13,7 +13,7 @@ Open http://localhost:3030. For a production preview, run `npm run build` follow
 
 ## Design and motion
 
-The page combines Manrope with Instrument Serif, warm ivory surfaces, ink typography, and a lime accent. Three animated keycaps link to Work, About, and Contact. The résumé button below the introduction opens `public/resume.pdf`. The keys stay in normal document flow and support keyboard navigation. The work history badges, layered tech stack, and contact envelope respond to scrolling and respect reduced motion. Lenis smooths wheel scrolling while retaining native touch scrolling.
+The page combines Manrope with Instrument Serif, warm ivory surfaces, ink typography, and a lime accent. Four animated keycaps link to Work, About, Contact, and the résumé. The résumé key opens `public/resume.pdf`. The keys stay in normal document flow and support keyboard navigation. The work history badges, layered tech stack, and contact envelope respond to scrolling and respect reduced motion. Lenis smooths wheel scrolling while retaining native touch scrolling.
 
 Revizer leads the gallery in an asymmetric 16:9 film/content row, followed by four projects in a 2×2 grid. The complete film remains visible beside top-aligned content. Clicking the video, titles, or descriptions opens project details; separate compact play/pause and mute controls manage playback. Playback pauses offscreen, in a hidden tab, or behind any project dialog, and preserves manual pause and mute choices.
 
