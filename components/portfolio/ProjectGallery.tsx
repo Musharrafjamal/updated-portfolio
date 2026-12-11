@@ -44,6 +44,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
   const strip = useRef<HTMLDivElement>(null);
   const [sequence, setSequence] = useState(false);
   const [active, setActive] = useState(0);
+  const [settled, setSettled] = useState(0);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 280px)");
@@ -84,6 +85,8 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
       displayed = frame;
       rail.style.setProperty("--frame", String(frame));
       const next = Math.round(frame);
+      // The rail changes its active hit target at halfway. Commit the count at alignment.
+      if (current === -1 || Math.abs(frame - next) * travel / last <= 1) setSettled(next);
       if (next === current) return;
       current = next;
       if (viewport.contains(document.activeElement) && viewport !== document.activeElement) {
@@ -126,6 +129,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
     const track = strip.current;
     if (sequence || !track) return;
     const cards = Array.from(track.querySelectorAll<HTMLElement>(".project-frame"));
+    let initial = true;
     const update = () => {
       const max = track.scrollWidth - track.clientWidth;
       let nearest = 0;
@@ -138,6 +142,8 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
         }
       });
       setActive(nearest);
+      if (initial || distance <= 1) setSettled(nearest);
+      initial = false;
     };
     const resize = new ResizeObserver(update);
     resize.observe(track);
@@ -201,8 +207,15 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
             </div>
           </div>
           <p className="filmstrip-position">
-            <span className="sr-only">Project </span>
-            {String(active + 1).padStart(2, "0")} / {String(frames.length).padStart(2, "0")}
+            <span className="sr-only">Project {settled + 1} of {frames.length}</span>
+            <span className="filmstrip-count-window" aria-hidden="true">
+              <span className="filmstrip-count-roll" style={{ "--count-index": settled } as CSSProperties}>
+                {frames.map((project, index) => (
+                  <span key={project.slug}>{String(index + 1).padStart(2, "0")}</span>
+                ))}
+              </span>
+            </span>
+            <span aria-hidden="true"> / {String(frames.length).padStart(2, "0")}</span>
           </p>
         </div>
       </div>

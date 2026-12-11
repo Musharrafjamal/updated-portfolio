@@ -261,11 +261,29 @@ img {
   width: var(--frame-width);
 }
 .filmstrip-position {
+  --count-line: 1.5em;
+  display: flex;
+  align-items: center;
+  gap: .35em;
   margin-top: 12px;
   font-size: 12px;
+  line-height: var(--count-line);
   font-variant-numeric: tabular-nums;
   letter-spacing: .06em;
   color: #59654c;
+}
+.filmstrip-count-window {
+  height: var(--count-line);
+  overflow: hidden;
+}
+.filmstrip-count-roll {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(-1 * var(--count-index) * var(--count-line)));
+}
+.filmstrip-count-roll > span { height: var(--count-line); }
+@media (prefers-reduced-motion: no-preference) {
+  .filmstrip-count-roll { transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
 }
 @media (max-height: 540px) and (min-width: 540px) {
   .filmstrip-runway[data-sequence] { --frame-width: min(88%, 940px); }
