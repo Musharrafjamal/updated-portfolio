@@ -13,7 +13,6 @@ type OpenNotes = (project: SelectedProject) => void;
 function Caption({ project, onOpen }: { project: SelectedProject; onOpen: OpenNotes }) {
   return (
     <div className="project-caption">
-      <span className="project-medium">{project === featured ? "Product film" : project.category}</span>
       <h3>
         <button type="button" className="project-title-link" onClick={() => onOpen(project)}
           aria-haspopup="dialog" aria-label={`Read project notes for ${project.title}`}>
@@ -21,12 +20,6 @@ function Caption({ project, onOpen }: { project: SelectedProject; onOpen: OpenNo
         </button>
       </h3>
       <p>{project.shortDescription}</p>
-      {project !== featured && (
-        <div className="project-credit">
-          <span>My role</span>
-          {project.role}
-        </div>
-      )}
       {project === featured && (
         <a className="revizer-visit text-link" href={project.cta.href}
           target="_blank" rel="noopener noreferrer" aria-label="Visit Revizer (opens in a new tab)">
@@ -54,7 +47,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
   const [settled, setSettled] = useState(0);
 
   useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 280px)");
+    const query = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 380px)");
     const sync = () => setSequence(query.matches && frames.length > 1);
     sync();
     query.addEventListener("change", sync);
@@ -183,7 +176,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
   return (
     <div className="project-gallery page-container">
       {featured && (
-        <article className="featured-project" style={{ "--project-ink": featured.accent } as CSSProperties}>
+        <article className="featured-project">
           <ProjectFilm detailsOpen={detailsOpen} onOpenDetails={() => onOpen(featured)} />
           <Caption project={featured} onOpen={onOpen} />
         </article>
@@ -207,7 +200,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
                     aria-label={`Explore ${project.title}`} aria-haspopup="dialog">
                     <PortfolioImage src={project.cover} fallbackLabel={project.title}
                       alt={`${project.title} — ${project.tagline}`} width={1536} height={1024}
-                    sizes="(max-width: 700px) 84vw, (max-width: 1200px) 52vw, 730px" />
+                    sizes="(max-width: 700px) 86vw, (max-width: 1250px) 70vw, 860px" />
                   </button>
                   <Caption project={project} onOpen={onOpen} />
                 </article>
