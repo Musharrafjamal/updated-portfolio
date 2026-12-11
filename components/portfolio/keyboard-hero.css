@@ -70,7 +70,7 @@
 .key-face {
   pointer-events: none;
   position: absolute;
-  inset: 2% 5% 13%;
+  inset: 2% 5% 18%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -87,13 +87,22 @@
   font-weight: 650;
   letter-spacing: -0.025em;
   line-height: 1.1;
-  transition: transform 210ms var(--ease);
+  transition: transform 320ms cubic-bezier(.19, 1.48, .35, 1);
+  transition-timing-function: linear(0, .53 12%, .93 24%, 1.07 38%, 1.03 55%, .99 73%, 1);
 }
 .key-face svg {
   width: 40%;
   height: 40%;
   stroke-width: 1.65;
   filter: drop-shadow(0 1px 0 #fff4);
+}
+.key-face .key-external {
+  position: absolute;
+  top: 10%;
+  right: 10%;
+  width: clamp(10px, 11%, 16px);
+  height: auto;
+  stroke-width: 2;
 }
 .nav-key:focus-visible {
   outline: 3px solid #55643a;
@@ -104,9 +113,20 @@
     transform: translateY(3%);
   }
 }
-.nav-key:active .key-face {
-  transform: translateY(11%);
-  transition-duration: 65ms;
+.nav-key:active .key-face,
+.nav-key[data-pressed] .key-face {
+  transform: translateY(19%);
+  transition: transform 65ms cubic-bezier(.22, .65, .38, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-key .key-face {
+    transition: none;
+  }
+  .nav-key:active .key-face,
+  .nav-key[data-pressed] .key-face {
+    transform: translateY(3%);
+    transition: none;
+  }
 }
 
 .key-intro {
