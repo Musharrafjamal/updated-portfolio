@@ -4,14 +4,10 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Check,
   Copy,
-  Github,
-  Instagram,
   Inbox,
-  Linkedin,
   Loader2,
   MailOpen,
   Send,
-  Twitter,
 } from "lucide-react";
 import { sendEmail, type EmailFailureCode } from "@/app/actions/send-email";
 import { Postage } from "./ContactArt";
@@ -19,24 +15,6 @@ import { useEnvelope, type MailStatus } from "./useEnvelope";
 import "./contact.css";
 
 const emailAddress = "musharrafjamal08@gmail.com";
-const socialLinks = [
-  {
-    label: "LinkedIn",
-    Icon: Linkedin,
-    href: "https://linkedin.com/in/musharrafjamal8",
-  },
-  { label: "GitHub", Icon: Github, href: "https://github.com/musharrafjamal" },
-  {
-    label: "X / Twitter",
-    Icon: Twitter,
-    href: "https://x.com/musharrafJamal8",
-  },
-  {
-    label: "Instagram",
-    Icon: Instagram,
-    href: "https://www.instagram.com/musharraf_codeverse",
-  },
-];
 
 type FieldErrors = { email?: string; message?: string };
 
@@ -52,6 +30,29 @@ export default function ContactSection() {
   const [slowSubmission, setSlowSubmission] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    // A phone keyboard can resize either viewport. Wait for the responsive
+    // sections above the form to reflow before checking the focused field.
+    const viewport = window.visualViewport;
+    const keepFieldVisible = () => {
+      const field = document.activeElement;
+      if (!field || (field !== emailRef.current && field !== messageRef.current)) return;
+      const { top, bottom } = field.getBoundingClientRect();
+      const start = viewport?.offsetTop ?? 0;
+      const end = start + (viewport?.height ?? window.innerHeight);
+      if (top < start || bottom > end) {
+        field.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    };
+    const layout = new ResizeObserver(keepFieldVisible);
+    layout.observe(document.body);
+    viewport?.addEventListener("resize", keepFieldVisible);
+    return () => {
+      layout.disconnect();
+      viewport?.removeEventListener("resize", keepFieldVisible);
+    };
+  }, []);
 
   const busy = status === "sending" || status === "accepted";
   const receiptRef = useRef<HTMLButtonElement>(null);
@@ -200,7 +201,7 @@ export default function ContactSection() {
     >
       <div className="contact-shell">
         <header className="compose-heading">
-          <span className="eyebrow">04 / Contact</span>
+          <span className="eyebrow"><span className="section-number">04 /</span> Contact</span>
           <h2 id="contact-heading">
             Drop me <em>a line.</em>
           </h2>
@@ -379,33 +380,6 @@ export default function ContactSection() {
             )}
           </div>
         </div>
-
-        <footer className="contact-footer" data-reveal>
-          <div className="contact-signature">
-            <span className="contact-signature-name">
-              Musharraf Jamal<span aria-hidden="true">✳</span>
-            </span>
-            <span>FULL-STACK ENGINEERING / AI / DESIGN</span>
-          </div>
-          <nav className="contact-socials" aria-label="Social profiles">
-            {socialLinks.map((social) => (
-              <a
-                key={social.label}
-                className="text-link"
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${social.label} (opens in a new tab)`}
-              >
-                <social.Icon size={15} aria-hidden="true" />
-                <span className="text-link-label">{social.label}</span>
-              </a>
-            ))}
-          </nav>
-          <span className="contact-copyright">
-            © {new Date().getFullYear()}
-          </span>
-        </footer>
       </div>
     </section>
   );

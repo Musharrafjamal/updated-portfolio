@@ -7,7 +7,7 @@ import { badgePortraits, photoRatio } from "./badge-portraits";
 const paper = ["#dbe9aa", "#ffcf98", "#b8dbe3"];
 const pi = Math.PI;
 type Fonts = { sans: string; serif: string };
-type Pose = { step: number; view: number; compact: number };
+type Pose = { step: number; view: number };
 
 function print(w: number, h: number, paint: (ctx: CanvasRenderingContext2D) => void) {
   const surface = document.createElement("canvas");
@@ -94,10 +94,9 @@ function printContours(c: CanvasRenderingContext2D, index: number) {
   c.restore();
 }
 
-function badgePrint(index: number, portrait: HTMLImageElement, { sans, serif }: Fonts, compact = false) {
+function badgePrint(index: number, portrait: HTMLImageElement, { sans, serif }: Fonts) {
   const job = experience[index];
-  return print(compact ? 450 : 900, compact ? 600 : 1200, (c) => {
-    if (compact) c.scale(.5, .5);
+  return print(900, 1200, (c) => {
     c.beginPath();
     c.roundRect(0, 0, 900, 1200, 33);
     c.clip();
@@ -105,12 +104,6 @@ function badgePrint(index: number, portrait: HTMLImageElement, { sans, serif }: 
     c.fillRect(0, 0, 900, 1200);
     c.fillStyle = paper[index];
     c.fillRect(0, 0, 900, 780);
-    if (compact) {
-      printPortrait(c, portrait, job.id, 58, 147, 784);
-      c.fillStyle = "#1a2119";
-      star(c, 450, 1080, 145);
-      return;
-    }
     printContours(c, index);
     c.fillStyle = "#1a2119";
     c.font = `italic 134px ${serif}`;
@@ -149,7 +142,6 @@ function badgePrint(index: number, portrait: HTMLImageElement, { sans, serif }: 
 
 function buildBadge(scene: T.Scene, fonts: Fonts, photos: HTMLImageElement[], maps: T.Texture[]) {
   const prints = photos.map((photo, i) => badgePrint(i, photo, fonts));
-  const smallPrints = photos.map((photo, i) => badgePrint(i, photo, fonts, true));
   const weave = print(240, 640, (c) => {
     c.fillStyle = "#343a29";
     c.fillRect(0, 0, 240, 640);
@@ -166,7 +158,7 @@ function buildBadge(scene: T.Scene, fonts: Fonts, photos: HTMLImageElement[], ma
       c.fillRect(222, y, 3, 14);
     }
   });
-  maps.push(...prints, ...smallPrints, weave);
+  maps.push(...prints, weave);
   const silver = metal("#d3d2c5", .19);
   const pivot = new T.Group();
   scene.add(pivot);
@@ -194,17 +186,16 @@ function buildBadge(scene: T.Scene, fonts: Fonts, photos: HTMLImageElement[], ma
       side * .238, .805, side * .035);
     band.rotation.set(.04 * side, .24 * side, -.34 * side);
   }
-  return ({ step, view, compact }: Pose) => {
+  return ({ step, view }: Pose) => {
     const swing = Math.sin(step * pi);
     // The strap leads the turn. The card trails it and swings back as it settles.
     const recoil = Math.sin(step * 2 * pi);
     pivot.rotation.z = -.095 * Math.cos(step * pi) + .105 * recoil + (view - .5) * .12;
     card.rotation.set(.055 + .15 * swing, step * pi - .34 + .42 * view - .09 * recoil, -.065 * swing);
     // Change the print while the thin edge faces the viewer.
-    const faces = compact > .55 ? smallPrints : prints;
-    ink.map = faces[Math.round(card.rotation.y / pi)];
+    ink.map = prints[Math.round(card.rotation.y / pi)];
     pivot.scale.setScalar(.92);
-    pivot.position.y = 1.7 - .08 * compact;
+    pivot.position.y = 1.7;
   };
 }
 

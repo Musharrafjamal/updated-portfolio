@@ -21,6 +21,7 @@ export function useEnvelope(status: MailStatus, onArrival: () => void) {
     let state: MailStatus = "idle";
     let entered = false;
     let flying = false;
+    let phone = false;
     let opening: gsap.core.Timeline;
     let flight: gsap.core.Timeline;
 
@@ -33,13 +34,18 @@ export function useEnvelope(status: MailStatus, onArrival: () => void) {
       else flight.play(0);
     }
 
-    const context = gsap.context(() => {
+    const layout = gsap.matchMedia();
+    layout.add({ all: "all", phone: "(max-width: 760px)" }, ({ conditions }) => {
+      phone = Boolean(conditions?.phone);
+      // The mobile sheet folds in half to fit a landscape envelope. Keep
+      // both centers aligned as they travel by 27% of the sheet's height.
+      const fold = phone ? 0.5 : 1;
       const layers = ".mail-layer";
       opening = gsap.timeline({ paused: true, onReverseComplete: dispatch });
       // The flap passes behind the sheet edge-on. The sheet changes depth only
       // after its bottom edge has cleared the pocket, in either direction.
       gsap.set(layers, { scale: 0.76, y: 0, yPercent: 0, rotation: 0 });
-      gsap.set(card, { scale: 0.71, yPercent: 0, zIndex: 2 });
+      gsap.set(card, { scaleX: 0.71, scaleY: 0.71 * fold, yPercent: 0, zIndex: 2 });
       gsap.set(".mail-lid", { zIndex: 5 });
       gsap.set(".mail-flap", { rotationX: 0, transformOrigin: "50% 0%" });
       gsap.set(".mail-seal", { scale: 1, opacity: 1 });
@@ -47,12 +53,12 @@ export function useEnvelope(status: MailStatus, onArrival: () => void) {
         .to(".mail-seal", { scale: 1.18, opacity: 0, duration: 0.18 }, 0)
         .to(
           layers,
-          { scale: 0.58, yPercent: 27, duration: 0.64, ease: "power2.inOut" },
+          { scale: 0.58, yPercent: 27 / fold, duration: 0.64, ease: "power2.inOut" },
           0.1,
         )
         .to(
           card,
-          { scale: 0.54, yPercent: 27, duration: 0.64, ease: "power2.inOut" },
+          { scaleX: 0.54, scaleY: 0.54 * fold, yPercent: 27, duration: 0.64, ease: "power2.inOut" },
           0.1,
         )
         .to(
@@ -61,7 +67,7 @@ export function useEnvelope(status: MailStatus, onArrival: () => void) {
           0.16,
         )
         .set(".mail-lid", { zIndex: 1 }, 0.47)
-        .to(card, { yPercent: -29, duration: 0.61, ease: "power2.inOut" }, 0.64)
+        .to(card, { yPercent: phone ? -12 : -29, duration: 0.61, ease: "power2.inOut" }, 0.64)
         .set(card, { zIndex: 6 }, 1.25)
         .to(
           card,
@@ -77,7 +83,7 @@ export function useEnvelope(status: MailStatus, onArrival: () => void) {
           layers,
           {
             scale: 0.98,
-            yPercent: 2,
+            yPercent: phone ? 54 : 2,
             rotation: -4,
             duration: 0.68,
             ease: "power3.inOut",
@@ -99,7 +105,12 @@ export function useEnvelope(status: MailStatus, onArrival: () => void) {
         );
       // Give the sealed envelope a beat on entry and before a fast send takes off.
       opening.shiftChildren(0.28);
+      // Reapply the current state if rotating the phone rebuilt the timeline.
+      if (entered && (state === "idle" || state === "error")) opening.progress(1, true);
+      if (state === "accepted") dispatch();
+    }, root);
 
+    const context = gsap.context(() => {
       flight = gsap
         .timeline({ paused: true, onComplete: () => arrived.current() })
         .to(piece, {
@@ -130,8 +141,9 @@ export function useEnvelope(status: MailStatus, onArrival: () => void) {
 
     function open(immediate = false) {
       entered = true;
+      window.removeEventListener("scroll", checkPosition);
       if (immediate || reduced.matches) opening.pause().progress(1, true);
-      else opening.timeScale(1).play();
+      else opening.timeScale(phone ? 1.35 : 1).play();
     }
     function revealOnFocus() {
       if (state === "idle" || state === "error") open(true);
@@ -144,28 +156,33 @@ export function useEnvelope(status: MailStatus, onArrival: () => void) {
         dispatch();
       } else open(true);
     }
-    // Let the seal come into view before opening, even on short screens.
+    // The closed envelope only occupies the middle of the form on phones.
+    // Wait until its center reaches 65% down the screen so the flap and
+    // the sheet have room to move. Cap the travel in short landscape views.
+    function checkPosition() {
+      if (entered || reduced.matches || state !== "idle") return;
+      const { top, height } = root.getBoundingClientRect();
+      const center = top + Math.min(height, window.innerHeight) / 2;
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      if (center <= window.innerHeight * 0.65 || atEnd) open();
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (state !== "idle" || reduced.matches) return;
-        const visibleHeight = Math.min(
-          entry.boundingClientRect.height,
-          window.innerHeight,
-        );
-        if (entry.intersectionRect.height >= visibleHeight * 0.68 && !entered)
-          open();
-        else if (
-          !entry.isIntersecting &&
-          entry.boundingClientRect.top > 0 &&
-          !card.matches(":focus-within")
-        ) {
-          entered = false;
-          opening.pause().progress(0, true);
+        if (entry.isIntersecting && !entered) {
+          window.addEventListener("scroll", checkPosition, { passive: true });
+          checkPosition();
+        } else if (!entry.isIntersecting) {
+          window.removeEventListener("scroll", checkPosition);
+          if (entry.boundingClientRect.top > 0 && !card.matches(":focus-within")) {
+            entered = false;
+            opening.pause().progress(0, true);
+          }
         }
-      },
-      { threshold: Array.from({ length: 101 }, (_, i) => i / 100) },
+      }
     );
     observer.observe(root);
+    window.addEventListener("resize", checkPosition);
     card.addEventListener("focusin", revealOnFocus);
     reduced.addEventListener("change", changeMotion);
     if (reduced.matches) open(true);
@@ -184,7 +201,7 @@ export function useEnvelope(status: MailStatus, onArrival: () => void) {
           behavior: reduced.matches ? "instant" : "smooth",
         });
         if (reduced.matches) opening.pause().progress(0, true);
-        else opening.timeScale(1.3).reverse();
+        else opening.timeScale(phone ? 1.85 : 1.3).reverse();
         dispatch();
       } else if (next === "accepted") dispatch();
       else if (next === "error") open();
@@ -198,10 +215,13 @@ export function useEnvelope(status: MailStatus, onArrival: () => void) {
     };
     return () => {
       observer.disconnect();
+      window.removeEventListener("scroll", checkPosition);
+      window.removeEventListener("resize", checkPosition);
       reduced.removeEventListener("change", changeMotion);
       card.removeEventListener("focusin", revealOnFocus);
       card.inert = false;
       delete root.dataset.arriving;
+      layout.revert();
       context.revert();
     };
   }, []);

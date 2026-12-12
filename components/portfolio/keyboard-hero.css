@@ -18,120 +18,6 @@
   transform: perspective(1250px) rotateX(24deg) rotateZ(-7deg);
 }
 
-.nav-key {
-  --top: #fffef5;
-  --edge: #deded1;
-  --side: #abae9e;
-  --foot: #838675;
-  position: relative;
-  width: clamp(82px, min(12vw, 20svh), 172px);
-  aspect-ratio: 1;
-  border-radius: 22%;
-  background: linear-gradient(
-    105deg,
-    var(--edge),
-    var(--side) 15% 85%,
-    var(--foot)
-  );
-  box-shadow:
-    inset 0 2px 2px #fff7,
-    inset 0 -3px 4px #0003,
-    0 3px var(--foot),
-    0 8px 7px #2d311d33,
-    0 23px 28px -7px #272d2059;
-  color: var(--ink);
-  touch-action: manipulation;
-}
-.nav-key:first-child {
-  transform: rotate(-11deg) translateY(9%);
-}
-.nav-key:nth-child(2) {
-  --wake-delay: 40ms;
-  --top: #edffab;
-  --edge: #cfed69;
-  --side: #adc44b;
-  --foot: #77872d;
-  transform: translateY(-11%);
-}
-.nav-key:nth-child(3) {
-  --wake-delay: 80ms;
-  --top: #4a4d45;
-  --edge: #272a24;
-  --side: #191b16;
-  --foot: #10120f;
-  color: #fffef5;
-  transform: rotate(5deg) translateY(6%);
-}
-.nav-key:last-child {
-  --wake-delay: 120ms;
-  --top: #f4ead6;
-  --edge: #dfd1b6;
-  --side: #bbae92;
-  --foot: #978a70;
-  transform: rotate(12deg) translateY(16%);
-}
-.key-face {
-  pointer-events: none;
-  position: absolute;
-  inset: 2% 5% 18%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6%;
-  border-radius: 21%;
-  background: linear-gradient(150deg, var(--top), var(--edge));
-  box-shadow:
-    inset 1px 2px 2px #fff9,
-    inset -1px -2px 2px #0002,
-    inset 0 0 14px #fff2,
-    0 3px 4px #0002;
-  font-size: clamp(14px, 1.35vw, 21px);
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-  transition: transform 320ms cubic-bezier(.19, 1.48, .35, 1);
-  transition-timing-function: linear(0, .53 12%, .93 24%, 1.07 38%, 1.03 55%, .99 73%, 1);
-}
-.key-face svg {
-  width: 40%;
-  height: 40%;
-  stroke-width: 1.65;
-  filter: drop-shadow(0 1px 0 #fff4);
-}
-.key-face .key-external {
-  position: absolute;
-  top: 10%;
-  right: 10%;
-  width: clamp(10px, 11%, 16px);
-  height: auto;
-  stroke-width: 2;
-}
-.nav-key:focus-visible {
-  outline: 3px solid #55643a;
-  outline-offset: 8px;
-}
-@media (hover: hover) {
-  .nav-key:hover .key-face {
-    transform: translateY(3%);
-  }
-}
-.nav-key:active .key-face,
-.nav-key[data-pressed] .key-face {
-  transform: translateY(19%);
-  transition: transform 65ms cubic-bezier(.22, .65, .38, 1);
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav-key .key-face {
-    transition: none;
-  }
-  .nav-key:active .key-face,
-  .nav-key[data-pressed] .key-face {
-    transform: translateY(3%);
-    transition: none;
-  }
-}
-
 .key-intro {
   display: flex;
   align-items: center;
@@ -147,6 +33,7 @@
   border: 2px solid #fff;
   box-shadow: var(--chip-shadow);
 }
+.portrait-sticker { display: none; }
 .keyboard-hero h1 {
   margin: 22px 0 0;
   font-size: clamp(46px, min(8.3vw, 13svh), 142px);
@@ -161,23 +48,120 @@
   letter-spacing: -0.045em;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .keyboard-hero {
-    min-height: min(90svh, 740px);
+    --print: clamp(156px, min(63vw, 33svh), 288px);
+    min-height: min(84svh, 860px);
+    padding: clamp(44px, 8svh, 84px) 12px clamp(54px, 8svh, 88px);
+    isolation: isolate;
   }
-  .key-row {
-    gap: clamp(6px, 2vw, 14px);
-  }
-  .nav-key {
-    width: min(20vw, 124px);
+  /* Move the same portrait out of the byline and tuck the keys over its edge. */
+  .key-intro { display: contents; }
+  .key-portrait {
+    position: relative;
+    order: -1;
+    width: var(--print);
+    padding: calc(var(--print) * .037);
+    padding-bottom: calc(var(--print) * .09);
+    background: linear-gradient(145deg, #fff, #fbfaf2);
+    box-shadow: inset 0 -1px 1px #938b6c66, 0 1px #fff, 0 2px 4px #3e3a2724,
+      0 16px 28px -13px #302c1b66;
+    border-radius: 5px;
+    transform: rotate(5deg);
   }
   .key-intro img {
-    width: 44px;
-    height: 44px;
+    width: 100%;
+    height: auto;
+    border: 0;
+    border-radius: 2px;
+    box-shadow: none;
+  }
+  .portrait-sticker {
+    position: absolute;
+    top: 9%;
+    left: -10%;
+    display: grid;
+    place-items: center;
+    width: 24%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f1ffae, #c7e95d 82%);
+    box-shadow: inset 1px 1px 2px #fff, inset 0 -1px 1px #65782b7d,
+      0 1px 2px #181c116b, 1px 3px 6px #181c112e;
+    transform: rotate(-18deg);
+  }
+  .portrait-sticker svg { width: 65%; }
+  .key-greeting {
+    font-size: clamp(16px, 4.6vw, 20px);
+    font-weight: 550;
+  }
+  .key-row {
+    gap: clamp(7px, 2.5vw, 16px);
+    margin: calc(var(--print) * -.16) 0 clamp(38px, 6svh, 62px);
+    transform: perspective(1250px) rotateX(17deg) rotateZ(-5deg);
+  }
+  .nav-key {
+    width: min(20.25vw, 108px);
+  }
+  .key-face {
+    font-size: clamp(12px, 3.45vw, 17px);
+    gap: 7%;
   }
   .keyboard-hero h1 {
-    font-size: 11.2vw;
-    line-height: 1.08;
+    margin-top: 16px;
+    font-size: min(12.15vw, 78px);
+    line-height: 1.06;
+  }
+  .keyboard-hero h1 em { font-size: 1.15em; }
+}
+@media (min-width: 540px) and (max-width: 960px) and (max-height: 600px) {
+  .keyboard-hero {
+    --print: min(30vw, 52svh);
+    display: grid;
+    grid-template-columns: 46fr 54fr;
+    gap: 0 4vw;
+    place-content: center;
+    justify-items: center;
+    min-height: 100svh;
+    padding: 30px 3vw;
+  }
+  .key-portrait { grid-area: 1 / 1; }
+  .key-row {
+    grid-area: 2 / 1;
+    margin-bottom: 0;
+    gap: 1vw;
+  }
+  .nav-key { width: 9.25vw; }
+  .key-face { font-size: clamp(11px, 1.7vw, 15px); }
+  .key-greeting {
+    grid-area: 1 / 2 / 3;
+    margin-bottom: 14vw;
+    font-size: clamp(14px, 2.2vw, 19px);
+  }
+  .keyboard-hero h1 {
+    grid-area: 1 / 2 / 3;
+    font-size: 6.05vw;
+    margin-top: 36px;
+  }
+}
+@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .key-portrait { animation: photo-land .8s var(--ease) backwards; }
+  .portrait-sticker { animation: sticker-land .46s .38s var(--ease) backwards; }
+  .key-row .nav-key { animation: key-land .6s var(--wake-delay, 0s) var(--ease) backwards; }
+  .key-greeting, .keyboard-hero h1 { animation: intro-rise .65s .16s var(--ease) backwards; }
+  .keyboard-hero h1 { animation-delay: .23s; }
+  @keyframes photo-land {
+    from { opacity: 0; transform: translateY(12%) rotate(-7deg) scale(.9); }
+  }
+  @keyframes sticker-land {
+    from { opacity: 0; transform: rotate(15deg) scale(1.65); }
+    55% { opacity: 1; transform: rotate(-18deg) scale(.96); }
+  }
+  @keyframes key-land {
+    from { translate: 0 32%; opacity: 0; }
+  }
+  @keyframes intro-rise {
+    from { transform: translateY(14px); opacity: 0; }
   }
 }
 @keyframes keys-exit {
@@ -193,7 +177,7 @@
     transition-duration: 320ms, 380ms;
     transition-delay: 0s, var(--wake-delay, 0s);
   }
-  /* Only the caps move on first paint. A press interrupts their lift immediately. */
+  /* A press interrupts the cap lift immediately. */
   @starting-style {
     .key-face {
       translate: 0 14%;

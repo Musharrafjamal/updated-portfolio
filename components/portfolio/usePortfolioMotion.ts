@@ -113,7 +113,7 @@ function animateTechStack(root: HTMLElement) {
 }
 
 function mountBadge(badge: HTMLElement, cards: HTMLElement[]) {
-  const pose = { view: .45, compact: 0, step: 0 };
+  const pose = { view: .45, step: 0 };
   const canvas = document.createElement("canvas");
   canvas.className = "badge-model";
   let model: ReturnType<typeof import("./badge-model").createBadge> | undefined;
@@ -167,7 +167,43 @@ function mountBadge(badge: HTMLElement, cards: HTMLElement[]) {
   return { pose, render, dispose };
 }
 
-function animateCareerBadge(root: HTMLElement, sideBySide: boolean, compact: boolean, motion: boolean) {
+function animateCareerTickets(root: HTMLElement) {
+  const section = root.querySelector<HTMLElement>("#experience");
+  if (!section) return;
+  gsap.from(section.querySelector("#experience-title"), {
+    y: 28, opacity: 0, duration: .65, ease: "power3.out",
+    scrollTrigger: { trigger: section, start: "top 94%", toggleActions: "play none none reverse" },
+  });
+
+  section.querySelectorAll<HTMLElement>(".career-entries > li").forEach((row, i) => {
+    const side = i % 2 ? 1 : -1;
+    const card = row.querySelector(".career-entry");
+    // The untransformed list item remains the reference when a ticket unfolds.
+    // Finish the portrait turn even if the visitor stops scrolling mid-entry.
+    gsap.timeline({
+      scrollTrigger: { trigger: row, start: "top 96%", toggleActions: "play none none reverse" },
+    })
+      .from(card, {
+        xPercent: 9 * side, y: 58, rotation: 6 * side, scale: .92,
+        opacity: 0, duration: .72, ease: "power3.out",
+      }, 0)
+      .from(row.querySelector(".career-photo-print"), {
+        transformPerspective: 560, rotationY: 178 * side, rotationZ: -18 * side,
+        scale: .86, duration: .85, ease: "back.out(1.15)",
+      }, .14)
+      .from(row.querySelector(".career-copy"), {
+        y: 16, opacity: 0, duration: .42, ease: "power2.out",
+      }, .18);
+
+    // The engraved rings drift with the scroll while the copy stays put.
+    gsap.fromTo(row.querySelector(".career-engraving span"), { y: 32 }, {
+      y: -32, ease: "none",
+      scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: .35 },
+    });
+  });
+}
+
+function animateCareerBadge(root: HTMLElement, sideBySide: boolean, motion: boolean) {
   const section = root.querySelector<HTMLElement>("#experience");
   const badge = section?.querySelector<HTMLElement>(".career-badge");
   if (!section || !badge) return;
@@ -176,34 +212,34 @@ function animateCareerBadge(root: HTMLElement, sideBySide: boolean, compact: boo
   const { pose, render, dispose } = mountBadge(badge, cards);
   if (!motion && !sideBySide) return dispose;
 
-  if (compact && motion) {
-    gsap.set(section, { attr: { "data-badge": "compact" } });
-    gsap.timeline({
-      defaults: { duration: 1, ease: "power1.inOut" },
-      scrollTrigger: {
-        trigger: section,
-        start: "top top",
-        end: () => `+=${badge.offsetHeight + 36}`,
-        invalidateOnRefresh: true,
-        scrub: true,
-      },
-    })
-      .fromTo(badge, {
-        x: () => -(section.clientWidth - badge.offsetWidth) / 2,
-        y: 0, scale: 1,
-      }, {
-        x: 0, y: () => 18 - badge.offsetTop,
-        scale: () => 76 / badge.offsetWidth,
-      }, 0)
-      .to(section.querySelector("h2"), { scale: 0.7 }, 0)
-      .fromTo(pose, { compact: 0 }, { compact: 1, duration: 0.35, onUpdate: render }, 0.53);
-  }
-
   if (motion) {
+    rows.forEach((row) => {
+      const card = row.querySelector(".career-entry");
+      const skills = row.querySelector(".career-skills");
+      // Measure the stationary row. Hold the card still through the reading area.
+      gsap.timeline({
+        scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: 0.32 },
+      })
+        .from(card, { y: 32, scale: 0.965, opacity: 0, duration: 0.2, ease: "sine.out" }, 0)
+        .fromTo(row.querySelector(".career-engraving span"), { y: 20 }, {
+          y: -20, duration: 1, ease: "none",
+        }, 0)
+        .to(card, { y: -24, scale: 0.975, opacity: 0, duration: 0.16, ease: "sine.in" }, 0.84);
+
+      gsap.from(row.querySelectorAll(".career-skills li"), {
+        y: 10,
+        opacity: 0,
+        stagger: 0.045,
+        duration: 0.32,
+        ease: "power2.out",
+        scrollTrigger: { trigger: skills, start: "top 98%", toggleActions: "play none none reverse" },
+      });
+    });
+
     gsap.fromTo(pose, { view: 0 }, {
       view: 1, ease: "none", onUpdate: render,
       scrollTrigger: {
-        trigger: sideBySide || compact ? section : badge,
+        trigger: sideBySide ? section : badge,
         start: "top bottom", end: "bottom top", scrub: .4,
       },
     });
@@ -211,15 +247,14 @@ function animateCareerBadge(root: HTMLElement, sideBySide: boolean, compact: boo
 
   // Follow the nearest stationary row. One retargetable turn stays in sync
   // when scrolling reverses or skips a role before the previous turn finishes.
-  const heading = section.querySelector<HTMLElement>(".career-heading")!;
   const turn = motion ? gsap.quickTo(pose, "step", {
     duration: .68, ease: "power2.out", onUpdate: render,
   }) : null;
   let active = -1;
   const syncRole = () => {
     let next = 0;
-    if (sideBySide || compact) {
-      const center = (window.innerHeight + (compact ? heading.offsetHeight : 0)) / 2;
+    if (sideBySide) {
+      const center = window.innerHeight / 2;
       let nearest = Infinity;
       rows.forEach((row, index) => {
         const rect = row.getBoundingClientRect();
@@ -267,13 +302,13 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
       element,
     );
     media.add({
-      all: "all",
-      sideBySide: "(min-width: 701px) and (min-height: 580px)",
-      compact: "(max-width: 700px) and (min-height: 550px)",
+      desktop: "(min-width: 701px)",
+      sideBySide: "(min-height: 580px)",
       motion: "(prefers-reduced-motion: no-preference)",
     }, (context) => {
-      const { sideBySide, compact, motion } = context.conditions!;
-      return animateCareerBadge(element, sideBySide, compact, motion);
+      const { desktop, sideBySide, motion } = context.conditions!;
+      if (desktop) return animateCareerBadge(element, sideBySide, motion);
+      if (motion) animateCareerTickets(element);
     }, element);
 
     media.add(
@@ -321,28 +356,17 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
           });
         });
 
-        select<HTMLElement>(".career-entries > li").forEach((row) => {
-          const card = row.querySelector(".career-entry");
-          const skills = row.querySelector(".career-skills");
-          // Measure the stationary row. Hold the card still through the reading area.
+        const footer = element.querySelector(".site-footer");
+        if (footer) {
           gsap.timeline({
-            scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: 0.32 },
+            scrollTrigger: { trigger: footer, start: "top 94%", toggleActions: "play none none reverse" },
           })
-            .from(card, { y: 32, scale: 0.965, opacity: 0, duration: 0.2, ease: "sine.out" }, 0)
-            .fromTo(row.querySelector(".career-engraving span"), { y: 20 }, {
-              y: -20, duration: 1, ease: "none",
-            }, 0)
-            .to(card, { y: -24, scale: 0.975, opacity: 0, duration: 0.16, ease: "sine.in" }, 0.84);
-
-          gsap.from(row.querySelectorAll(".career-skills li"), {
-            y: 10,
-            opacity: 0,
-            stagger: 0.045,
-            duration: 0.32,
-            ease: "power2.out",
-            scrollTrigger: { trigger: skills, start: "top 98%", toggleActions: "play none none reverse" },
-          });
-        });
+            .from(".footer-signature", { opacity: 0, y: 22, duration: .62, ease: "power3.out" })
+            .from(".footer-mark", { scale: .55, rotation: -168, duration: .86, ease: "power3.out" }, .08)
+            .from(".footer-keys .nav-key", {
+              y: 34, opacity: 0, stagger: .065, duration: .52, ease: "back.out(1.55)",
+            }, .12);
+        }
 
         // The masks keep large typography crisp while each line travels into view.
         select<HTMLElement>("[data-motion-heading]").forEach((heading) => {

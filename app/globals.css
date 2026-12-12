@@ -253,32 +253,6 @@ img {
   gap: 7px;
 }
 .about-byline svg { flex: none; }
-.site-footer {
-  border-top: 1px solid var(--line);
-  padding: 20px 0 25px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  font-size: 9px;
-  color: var(--muted);
-}
-.footer-wordmark {
-  display: flex;
-  gap: 15px;
-}
-.footer-wordmark > span {
-  color: #84897b;
-}
-.back-top {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-.back-top > svg {
-  height: 14px;
-  width: 14px;
-}
 .pill-button {
   display: inline-flex;
   align-items: center;
@@ -352,15 +326,6 @@ img {
     gap: 20px;
   }
   .about-label { padding-top: 0; }
-  .site-footer {
-    flex-wrap: wrap;
-    font-size: 8px;
-    gap: 17px;
-    padding-block: 21px;
-  }
-  .site-footer > span {
-    max-width: 60%;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,

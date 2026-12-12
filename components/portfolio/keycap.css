@@ -1,0 +1,113 @@
+.nav-key {
+  --top: #fffef5;
+  --edge: #deded1;
+  --side: #abae9e;
+  --foot: #838675;
+  position: relative;
+  width: clamp(82px, min(12vw, 20svh), 172px);
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: linear-gradient(
+    105deg,
+    var(--edge),
+    var(--side) 15% 85%,
+    var(--foot)
+  );
+  box-shadow:
+    inset 0 2px 2px #fff7,
+    inset 0 -3px 4px #0003,
+    0 3px var(--foot),
+    0 8px 7px #2d311d33,
+    0 23px 28px -7px #272d2059;
+  color: var(--ink);
+  touch-action: manipulation;
+}
+.nav-key:first-child {
+  transform: rotate(-11deg) translateY(9%);
+}
+.nav-key:nth-child(2) {
+  --wake-delay: 40ms;
+  --top: #edffab;
+  --edge: #cfed69;
+  --side: #adc44b;
+  --foot: #77872d;
+  transform: translateY(-11%);
+}
+.nav-key:nth-child(3) {
+  --wake-delay: 80ms;
+  --top: #4a4d45;
+  --edge: #272a24;
+  --side: #191b16;
+  --foot: #10120f;
+  color: #fffef5;
+  transform: rotate(5deg) translateY(6%);
+}
+.nav-key:last-child {
+  --wake-delay: 120ms;
+  --top: #f4ead6;
+  --edge: #dfd1b6;
+  --side: #bbae92;
+  --foot: #978a70;
+  transform: rotate(12deg) translateY(16%);
+}
+.key-face {
+  pointer-events: none;
+  position: absolute;
+  inset: 2% 5% 18%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6%;
+  border-radius: 21%;
+  background: linear-gradient(150deg, var(--top), var(--edge));
+  box-shadow:
+    inset 1px 2px 2px #fff9,
+    inset -1px -2px 2px #0002,
+    inset 0 0 14px #fff2,
+    0 3px 4px #0002;
+  font-size: clamp(14px, 1.35vw, 21px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  transition: transform 320ms cubic-bezier(.19, 1.48, .35, 1);
+  transition-timing-function: linear(0, .53 12%, .93 24%, 1.07 38%, 1.03 55%, .99 73%, 1);
+}
+.key-face svg {
+  width: 40%;
+  height: 40%;
+  stroke-width: 1.65;
+  filter: drop-shadow(0 1px 0 #fff4);
+}
+.key-face .key-external {
+  position: absolute;
+  top: 10%;
+  right: 10%;
+  width: clamp(10px, 11%, 16px);
+  height: auto;
+  stroke-width: 2;
+}
+.nav-key:focus-visible {
+  outline: 3px solid #55643a;
+  outline-offset: 8px;
+}
+@media (hover: hover) {
+  .nav-key:hover .key-face {
+    transform: translateY(3%);
+  }
+}
+.nav-key:active .key-face,
+.nav-key[data-pressed] .key-face {
+  transform: translateY(19%);
+  transition: transform 65ms cubic-bezier(.22, .65, .38, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-key .key-face {
+    transition: none;
+  }
+  .nav-key:active .key-face,
+  .nav-key[data-pressed] .key-face {
+    transform: translateY(3%);
+    transition: none;
+  }
+}

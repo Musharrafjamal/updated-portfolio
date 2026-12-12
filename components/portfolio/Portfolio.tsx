@@ -1,8 +1,6 @@
 "use client";
 
-import {
-  ArrowUpToLine, BriefcaseBusiness, History,
-} from "lucide-react";
+import { BriefcaseBusiness, History } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRef, type RefObject } from "react";
 import TechStack from "./TechStack";
@@ -10,6 +8,7 @@ import ExperienceSection from "./ExperienceSection";
 import ContactSection from "./ContactSection";
 import KeyboardHero from "./KeyboardHero";
 import ProjectGallery from "./ProjectGallery";
+import SiteFooter from "./SiteFooter";
 const PortfolioMotion = dynamic<{ root: RefObject<HTMLDivElement> }>(
   // Decorative motion must not take down the page if its download fails.
   () => import("./PortfolioMotion").catch(() => ({ default: () => null })),
@@ -90,12 +89,7 @@ export default function Portfolio() {
 
         <ContactSection />
       </main>
-      <footer className="site-footer page-container">
-        <span>Built by Musharraf.</span>
-        <a href="#top" className="back-top text-link" data-magnetic>
-          <span className="text-link-label">Back to top</span> <ArrowUpToLine size={14} aria-hidden="true" />
-        </a>
-      </footer>
+      <SiteFooter emblem={<Asterisk />} />
     </div>
   );
 }

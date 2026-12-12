@@ -13,7 +13,9 @@ Open http://localhost:3030. For a production preview, run `npm run build` follow
 
 ## Design and motion
 
-The page combines Manrope with Instrument Serif, warm ivory surfaces, ink typography, and a lime accent. Four animated keycaps link to Work, About, Contact, and the résumé. The résumé key opens `public/resume.pdf`. The keys stay in normal document flow and support keyboard navigation. The work history badges, layered tech stack, and contact envelope respond to scrolling and respect reduced motion. Lenis smooths wheel scrolling while retaining native touch scrolling.
+The page combines Manrope with Instrument Serif, warm ivory surfaces, ink typography, and a lime accent. Four animated keycaps link to Work, About, Contact, and the résumé. The résumé key opens `public/resume.pdf`. The footer uses the same keyboard controls for social profiles. Lenis smooths wheel scrolling while retaining native touch scrolling.
+
+On phones the work history tickets slide into place with turning portraits. Each ticket expands to show highlights and tools. On larger screens the badge follows the active role. The contact envelope opens as its center reaches 65% of the viewport height, with an immediate reveal for keyboard focus or reduced motion.
 
 The Work section and `/projects` share a gallery of five overlapping prints. Select a side print, drag horizontally, swipe or use the arrow keys to change projects. Vertical scrolling stays free.
 
@@ -29,7 +31,8 @@ The Vercel project `portfolio` serves `musharrafjamal.com` from its Production e
 
 - `components/portfolio/Portfolio.tsx` assembles the homepage sections.
 - `components/portfolio/ProjectGallery.tsx`, `useProjectFan.ts` and `project-gallery.css` control the gallery and inline project notes.
-- `components/portfolio/KeyboardHero.tsx` and `keyboard-hero.css` define the introduction and keycap navigation.
+- `components/portfolio/KeyboardHero.tsx` and `SiteFooter.tsx` share the pressable links in `NavigationKey.tsx` and `keycap.css`.
+- `components/portfolio/ExperienceSection.tsx` and `experience.css` define the responsive work history.
 - `components/portfolio/ProjectFilm.tsx`: Revizer playback and visibility behavior.
 - `app/layout.tsx`: domain, page metadata and social previews.
 - `lib/site.ts`, `app/robots.ts`, and `app/sitemap.ts`: shared site identity and crawl URLs.
