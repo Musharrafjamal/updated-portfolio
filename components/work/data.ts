@@ -24,7 +24,7 @@ export const projects: Project[] = [
     title: "Revizer",
     tagline: "AI exam practice platform",
     description:
-      "I built Revizer across three codebases to give Indian students structured exam practice. It turns study material into voice-led active recall sessions, with AI grading, payments, a three-tier speech fallback, and more than 150 documented API routes.",
+      "I built Revizer so students preparing for exams in India can practise out loud. It turns notes into questions, grades spoken answers and brings back the topics that need more work.",
     role: "Solo founder · full-stack + AI engineer",
     roleKind: "Founder",
     status: "Live · Play Store",
@@ -55,7 +55,7 @@ export const projects: Project[] = [
     title: "Greenloom",
     tagline: "AI Finance & Reconciliation",
     description:
-      "AI finance platform that connects bank statements, gateways, and marketplaces to ERP records. Reconciles payouts, explains fee, tax, and FX differences, and sends exceptions for human approval before posting. A timestamped audit trail captures each decision, while company memory learns account mappings, tolerances, and prior approvals. Built as a multi-tenant dashboard and agent service, with company-scoped knowledge search and automated accounting workflows. Integrates with QuickBooks, Xero, and Qoyod, plus CSV or API bridges for other ERPs.",
+      "Greenloom matches bank deposits to marketplace payouts and explains differences in fees, taxes and exchange rates. Finance teams review exceptions before posting to QuickBooks, Xero or Qoyod. Each decision leaves an audit trail.",
     role: "Lead engineer · architect + full-stack",
     roleKind: "Engineering",
     status: "Demo & trial",
@@ -88,7 +88,7 @@ export const projects: Project[] = [
     tagline:
       "End-to-End Database Backup & Migration for Startups and Indie Devs",
     description:
-      "Open-source platform for managing PostgreSQL and MongoDB backups. Supports restore and clone workflows, scheduled backups with retention policies, encrypted storage on AWS S3 or Cloudflare R2, and a unified health and cost dashboard across projects. Used by Greenloom and individual developers.",
+      "I built Snaplock to manage PostgreSQL and MongoDB backups in one place. Developers can schedule encrypted backups, restore a database or clone it to another server, and track storage costs across projects.",
     role: "Creator · full-stack + infrastructure",
     roleKind: "Creator",
     status: "Production · Open Source",
@@ -112,7 +112,7 @@ export const projects: Project[] = [
     title: "Mistribulao",
     tagline: "Your Digital Saathi for Doorstep Auto Care",
     description:
-      "On-demand car servicing platform — certified mechanics arrive at your driveway for diagnostics, repairs, AC service, brakes, battery, and more. Live on Play Store and App Store with 500+ active mechanics and 25,000+ completed repairs across cities.",
+      "Mistribulao brings certified mechanics to drivers for diagnostics, routine servicing and repairs. More than 500 active mechanics have completed over 25,000 repairs through the platform.",
     role: "Engineering contributor",
     roleKind: "Engineering",
     status: "Live · Web · iOS · Android",
@@ -137,7 +137,7 @@ export const projects: Project[] = [
     titleAccent: "Field",
     tagline: "Premium Organic Millet Products",
     description:
-      "E-commerce platform for 100% organic millet products — Little, Kodo, Foxtail, and Barnyard millets, flours, ghee, oils, and gift hampers. Farm-to-table sourcing with full ISO and organic certifications for both local and global markets.",
+      "I built the online store for Millet Fresh Field. Customers can shop four varieties of organic millet alongside flours, ghee, oils and gift hampers sourced from farms.",
     role: "Sole engineer · full-stack · built end-to-end",
     roleKind: "Engineering",
     status: "Live e-commerce",

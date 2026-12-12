@@ -6,18 +6,18 @@ export const selectedProjects = projects.map((project, index) => ({
   number: String(index + 1).padStart(2, "0"),
   cover: projectCovers[project.slug],
   category: [
-    "AI study",
-    "AI finance",
-    "Open source",
+    "Education",
+    "Finance",
+    "Developer tools",
     "Car care",
-    "Organic commerce",
+    "E-commerce",
   ][index],
   shortDescription: [
-    "AI exam practice with voice-led revision, active recall, and real-time grading.",
-    "AI finance that explains mismatches and keeps approvals human.",
-    "Automated backups, encrypted storage, and database migrations.",
-    "Book trusted mechanics for car repairs at your doorstep.",
-    "An organic millet storefront, from farm to table.",
+    "Turn notes into practice questions and get AI feedback as you answer aloud.",
+    "Match payouts to bank records and review discrepancies before posting.",
+    "Schedule encrypted backups and move databases between servers.",
+    "Book a certified mechanic to service your car at your doorstep.",
+    "Shop organic millets, flours and oils sourced directly from farms.",
   ][index],
   highlights: [
     ["Voice-led active recall", "PDFs, notes & images", "Spaced repetition"],
@@ -41,3 +41,7 @@ export const selectedProjects = projects.map((project, index) => ({
 }));
 
 export type SelectedProject = (typeof selectedProjects)[number];
+
+export function projectName(project: SelectedProject) {
+  return [project.title, project.titleAccent].filter(Boolean).join(" ");
+}

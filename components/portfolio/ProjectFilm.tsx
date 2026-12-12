@@ -1,254 +1,117 @@
 "use client";
 
+import { Maximize, Pause, Play, RotateCw, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { Globe, Pause, Play, RotateCw, Volume2, VolumeX } from "lucide-react";
 import { filmPoster } from "./portfolio-media";
 
-type Connection = EventTarget & { saveData?: boolean; effectiveType?: string };
-const connection = () =>
-  (navigator as Navigator & { connection?: Connection }).connection;
-const conserveData = () => {
-  const network = connection();
-  return Boolean(
-    network?.saveData || /^(slow-2g|2g|3g)$/.test(network?.effectiveType ?? ""),
-  );
-};
-const filmSource = () =>
-  window.matchMedia("(max-width: 700px)").matches || conserveData()
-    ? "/videos/revizer/product-film-mobile-v1.mp4"
-    : "/videos/revizer/product-film-hd-v1.mp4";
+function source() {
+  const connection = (navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+  }).connection;
+  const compact = matchMedia("(max-width: 700px)").matches || connection?.saveData ||
+    /^(slow-2g|2g|3g)$/.test(connection?.effectiveType ?? "");
+  return compact ? "/videos/revizer/product-film-mobile-v1.mp4" : "/videos/revizer/product-film-hd-v1.mp4";
+}
 
-type ProjectFilmProps = {
-  onOpenDetails: () => void;
-  detailsOpen: boolean;
-};
+function timestamp(seconds: number) {
+  return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+}
 
-export default function ProjectFilm({
-  onOpenDetails,
-  detailsOpen,
-}: ProjectFilmProps) {
+export default function ProjectFilm({ active }: { active: boolean }) {
   const film = useRef<HTMLVideoElement>(null);
-  const userPaused = useRef(false);
-  const userStarted = useRef(false);
-  const [source, setSource] = useState<string | null>(null);
+  const scrub = useRef<HTMLInputElement>(null);
+  const time = useRef<HTMLSpanElement>(null);
+  const manual = useRef<boolean | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(true);
-  const [hydrated, setHydrated] = useState(false);
-  const [frameReady, setFrameReady] = useState(false);
-  const [buffering, setBuffering] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [needsPlay, setNeedsPlay] = useState(false);
+  const [muted, setMuted] = useState(true);
 
   useEffect(() => {
     const video = film.current;
-    if (!video) return;
-    setHydrated(true);
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const network = connection();
+    if (!video || !active) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
-    const syncPlayback = () => {
-      const allowed =
-        userStarted.current || (!preference.matches && !conserveData());
-      if (
-        visible &&
-        !document.hidden &&
-        !detailsOpen &&
-        allowed &&
-        !userPaused.current &&
-        !failed
-      ) {
-        // Do not attach a source until the film is in view or explicitly requested.
-        if (!source) setSource(filmSource());
-        else
-          void video.play().catch((error: DOMException) => {
-            if (error.name !== "AbortError") {
-              setBuffering(false);
-              setNeedsPlay(true);
-            }
-            setPlaying(!video.paused);
-          });
+    const sync = () => {
+      if (visible && !document.hidden && (manual.current ?? !reduced.matches)) {
+        if (!video.src) video.src = source();
+        // A browser may block autoplay. The play button still works in place.
+        void video.play().catch(() => {});
       } else video.pause();
-      if (visible && !source && !allowed) setNeedsPlay(true);
     };
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting && entry.intersectionRatio >= 0.08;
-        syncPlayback();
-      },
-      { threshold: 0.08 },
-    );
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .2;
+      sync();
+    }, { threshold: .2 });
     observer.observe(video);
-    const onPreference = () => {
-      userStarted.current = false;
-      syncPlayback();
-    };
-    preference.addEventListener("change", onPreference);
-    network?.addEventListener("change", syncPlayback);
-    document.addEventListener("visibilitychange", syncPlayback);
+    const syncControls = () => { video.controls = document.fullscreenElement === video; };
+    document.addEventListener("fullscreenchange", syncControls);
+    document.addEventListener("visibilitychange", sync);
+    reduced.addEventListener("change", sync);
     return () => {
       observer.disconnect();
-      preference.removeEventListener("change", onPreference);
-      network?.removeEventListener("change", syncPlayback);
-      document.removeEventListener("visibilitychange", syncPlayback);
+      document.removeEventListener("fullscreenchange", syncControls);
+      document.removeEventListener("visibilitychange", sync);
+      reduced.removeEventListener("change", sync);
       video.pause();
     };
-  }, [detailsOpen, source, failed]);
+  }, [active]);
 
-  function togglePlayback() {
-    const video = film.current;
-    if (!video || detailsOpen) return;
-    if (!video.paused && !failed) {
-      userPaused.current = true;
-      video.pause();
-      setBuffering(false);
-      return;
-    }
-    userPaused.current = false;
-    userStarted.current = true;
-    setNeedsPlay(false);
-    setBuffering(true);
-    if (!source) setSource(filmSource());
-    else {
-      if (failed) {
-        setFailed(false);
-        video.load();
-      }
-      void video.play().catch((error: DOMException) => {
-        if (error.name !== "AbortError") {
-          setBuffering(false);
-          setNeedsPlay(true);
-        }
-        setPlaying(!video.paused);
-      });
-    }
-  }
-
-  function toggleMute() {
+  function toggle() {
     const video = film.current;
     if (!video) return;
-    video.muted = !video.muted;
-    setMuted(video.muted);
+    manual.current = video.paused || failed;
+    if (!manual.current) return video.pause();
+    if (!video.src) video.src = source();
+    if (failed) {
+      setFailed(false);
+      video.load();
+    }
+    void video.play().catch(() => {});
   }
 
-  const status = failed
-    ? "Film couldn’t load. Tap retry."
-    : buffering
-      ? "Loading film…"
-      : needsPlay && !frameReady
-        ? "Tap play to load the film."
-        : "";
+  function updateProgress() {
+    const video = film.current;
+    const input = scrub.current;
+    if (!video || !input || !time.current || !Number.isFinite(video.duration)) return;
+    const label = timestamp(video.currentTime);
+    input.value = String(video.currentTime);
+    input.max = String(video.duration);
+    input.setAttribute("aria-valuetext", label + " of " + timestamp(video.duration));
+    input.style.setProperty("--played", (video.currentTime / video.duration) * 100 + "%");
+    if (time.current.textContent !== label) time.current.textContent = label;
+  }
 
+  const action = failed ? "Retry" : playing ? "Pause" : "Play";
   return (
-    <div
-      className={`project-media project-film ${playing ? "is-playing" : "is-paused"} ${frameReady ? "has-frame" : ""}`}
-    >
-      <video
-        ref={film}
-        src={source ?? undefined}
-        muted={muted}
-        loop
-        playsInline
-        preload="none"
-        onPlay={(event) => {
-          if (detailsOpen) {
-            event.currentTarget.pause();
-            return;
-          }
-          setPlaying(true);
-          setNeedsPlay(false);
-        }}
-        onPlaying={() => {
-          setFrameReady(true);
-          setBuffering(false);
-        }}
-        onLoadedData={() => setFrameReady(true)}
-        onWaiting={(event) => setBuffering(!event.currentTarget.paused)}
-        onPause={() => {
-          setPlaying(false);
-          setBuffering(false);
-        }}
-        onError={() => {
-          setFailed(true);
-          setFrameReady(false);
-          setBuffering(false);
-          setPlaying(false);
-        }}
-        onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
-        aria-hidden="true"
-      />
-      <span className="film-poster" aria-hidden="true">
-        <Image
-          src={filmPoster}
-          alt=""
-          fill
-          placeholder="blur"
-          quality={82}
-          sizes="(max-width: 700px) calc(100vw - 40px), (max-width: 1552px) 80vw, 1152px"
-        />
-      </span>
-      {hydrated && (
-        <>
-          <button
-            type="button"
-            className="film-detail-trigger"
-            onClick={onOpenDetails}
-            aria-label="Explore Revizer"
-            aria-haspopup="dialog"
-          />
-          {status && (
-            <span
-              className={`film-status ${buffering ? "is-buffering" : ""}`}
-              role="status"
-              aria-live="polite"
-            >
-              {buffering && (
-                <span className="film-spinner" aria-hidden="true" />
-              )}
-              {status}
-            </span>
-          )}
-          <span
-            className="film-controls"
-            role="group"
-            aria-label="Revizer video controls"
-          >
-            <button
-              type="button"
-              className="film-control"
-              onClick={togglePlayback}
-              aria-label={`${failed ? "Retry" : playing ? "Pause" : "Play"} Revizer product film`}
-              title={failed ? "Retry" : playing ? "Pause" : "Play"}
-            >
-              {failed ? (
-                <RotateCw size={15} aria-hidden="true" />
-              ) : playing ? (
-                <Pause size={15} aria-hidden="true" />
-              ) : (
-                <Play size={15} aria-hidden="true" />
-              )}
-            </button>
-            <button
-              type="button"
-              className="film-control film-mute-toggle"
-              onClick={toggleMute}
-              aria-label={`${muted ? "Unmute" : "Mute"} Revizer product film`}
-              title={muted ? "Unmute" : "Mute"}
-            >
-              {muted ? (
-                <VolumeX size={15} aria-hidden="true" />
-              ) : (
-                <Volume2 size={15} aria-hidden="true" />
-              )}
-            </button>
-          </span>
-        </>
-      )}
-      <noscript>
-        <a className="film-no-script" href="https://revizer.musharrafjamal.com">
-          Visit Revizer <Globe size={15} aria-hidden="true" />
-        </a>
-      </noscript>
-    </div>
+    <>
+      <video ref={film} className="revizer-film" poster={filmPoster.src} muted={muted} loop playsInline
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)}
+        onTimeUpdate={updateProgress} onLoadedMetadata={updateProgress} aria-label="Revizer product film" />
+      <div className="film-controls" aria-hidden={!active} role="group" aria-label="Revizer film controls">
+        <button type="button" tabIndex={active ? 0 : -1} aria-label={action + " Revizer film"} onClick={toggle}>
+          {failed ? <RotateCw /> : playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+        </button>
+        <span ref={time} aria-hidden="true">0:00</span>
+        <input type="range" ref={scrub} aria-label="Seek Revizer film" tabIndex={active ? 0 : -1}
+          min="0" max="60" step=".1" defaultValue="0"
+          onChange={event => {
+            if (film.current?.readyState) film.current.currentTime = event.currentTarget.valueAsNumber;
+            updateProgress();
+          }} />
+        <button type="button" tabIndex={active ? 0 : -1} aria-label={(muted ? "Unmute" : "Mute") + " Revizer film"}
+          onClick={() => setMuted(value => !value)}>
+          {muted ? <VolumeX /> : <Volume2 />}
+        </button>
+        <button type="button" tabIndex={active ? 0 : -1} aria-label="Full screen Revizer film" onClick={() => {
+          const video = film.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+          if (!video) return;
+          if (!video.src) toggle();
+          if (video.requestFullscreen) void video.requestFullscreen().catch(() => video.webkitEnterFullscreen?.());
+          else video.webkitEnterFullscreen?.();
+        }}>
+          <Maximize />
+        </button>
+      </div>
+    </>
   );
 }

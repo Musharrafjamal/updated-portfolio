@@ -15,9 +15,9 @@ Open http://localhost:3030. For a production preview, run `npm run build` follow
 
 The page combines Manrope with Instrument Serif, warm ivory surfaces, ink typography, and a lime accent. Four animated keycaps link to Work, About, Contact, and the résumé. The résumé key opens `public/resume.pdf`. The keys stay in normal document flow and support keyboard navigation. The work history badges, layered tech stack, and contact envelope respond to scrolling and respect reduced motion. Lenis smooths wheel scrolling while retaining native touch scrolling.
 
-Revizer leads the gallery in an asymmetric 16:9 film/content row, followed by four projects in a 2×2 grid. The complete film remains visible beside top-aligned content. Clicking the video, titles, or descriptions opens project details; separate compact play/pause and mute controls manage playback. Playback pauses offscreen, in a hidden tab, or behind any project dialog, and preserves manual pause and mute choices.
+The Work section and `/projects` share a gallery of five overlapping prints. Select a side print, drag horizontally, swipe or use the arrow keys to change projects. Vertical scrolling stays free.
 
-Each card has a reversible scroll timeline: the complete composition lifts into place, a numbered curtain uncovers still artwork, and titles reveal through masks. Cards hold steady for reading before drifting upward on exit. Still covers keep their native 3:2 aspect ratio, including in the detail dialog. Artwork remains stationary on hover; only the outline and caption arrow respond. Keyboard focus settles and opens a card immediately. Short captions keep the main page focused, with detailed facts available in native project dialogs. Dialogs manage focus and pause background scrolling. The tech stack, experience details, and contact form are visible without opening a panel. Reduced-motion preferences remove decorative animations.
+The center print, title and View project button reveal project notes and a product or repository link within the gallery. Select the print again, use Back to gallery or press Escape to return. Revizer plays muted when selected and visible. The same player stays in place through the reveal. Reduced motion skips the transitions and waits for manual playback.
 
 ## Sharing
 
@@ -27,7 +27,8 @@ The Vercel project `portfolio` serves `musharrafjamal.com` from its Production e
 
 ## Where to edit
 
-- `components/portfolio/Portfolio.tsx`: page sections and project dialogs.
+- `components/portfolio/Portfolio.tsx` assembles the homepage sections.
+- `components/portfolio/ProjectGallery.tsx`, `useProjectFan.ts` and `project-gallery.css` control the gallery and inline project notes.
 - `components/portfolio/KeyboardHero.tsx` and `keyboard-hero.css` define the introduction and keycap navigation.
 - `components/portfolio/ProjectFilm.tsx`: Revizer playback and visibility behavior.
 - `app/layout.tsx`: domain, page metadata and social previews.

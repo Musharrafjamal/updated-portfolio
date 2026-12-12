@@ -4,14 +4,12 @@ import {
   ArrowUpToLine, BriefcaseBusiness, History,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useRef, useState, type RefObject } from "react";
+import { useRef, type RefObject } from "react";
 import TechStack from "./TechStack";
 import ExperienceSection from "./ExperienceSection";
 import ContactSection from "./ContactSection";
 import KeyboardHero from "./KeyboardHero";
 import ProjectGallery from "./ProjectGallery";
-import ProjectDialog from "./ProjectDialog";
-import type { SelectedProject } from "./portfolio-data";
 const PortfolioMotion = dynamic<{ root: RefObject<HTMLDivElement> }>(
   // Decorative motion must not take down the page if its download fails.
   () => import("./PortfolioMotion").catch(() => ({ default: () => null })),
@@ -37,7 +35,6 @@ function Asterisk({ className = "" }: { className?: string }) {
 
 export default function Portfolio() {
   const root = useRef<HTMLDivElement>(null);
-  const [project, setProject] = useState<SelectedProject | null>(null);
 
   return (
     <div ref={root} className="portfolio" id="top" tabIndex={-1}>
@@ -46,18 +43,7 @@ export default function Portfolio() {
       <main id="main-content" tabIndex={-1}>
         <KeyboardHero />
 
-        <section
-          id="work"
-          tabIndex={-1}
-          className="work-section"
-          aria-labelledby="work-title"
-        >
-          <header className="project-heading page-container">
-            <span className="eyebrow"><span className="section-number">01 /</span> Portfolio</span>
-            <h2 id="work-title">Selected <em>work.</em></h2>
-          </header>
-          <ProjectGallery onOpen={setProject} detailsOpen={project !== null} />
-        </section>
+        <ProjectGallery />
 
         <div className="craft-marquee" aria-hidden="true">
           <div className="marquee-track">
@@ -110,7 +96,6 @@ export default function Portfolio() {
           <span className="text-link-label">Back to top</span> <ArrowUpToLine size={14} aria-hidden="true" />
         </a>
       </footer>
-      <ProjectDialog project={project} onClose={() => setProject(null)} />
     </div>
   );
 }

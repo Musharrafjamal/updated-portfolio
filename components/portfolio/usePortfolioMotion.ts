@@ -260,7 +260,6 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
     const media = gsap.matchMedia();
     const select = <T extends Element = HTMLElement>(selector: string) =>
       Array.from(element.querySelectorAll<T>(selector));
-    let lenis: Lenis | undefined;
 
     media.add(
       "(prefers-reduced-motion: no-preference) and (min-height: 580px) and (min-width: 701px), (prefers-reduced-motion: no-preference) and (min-height: 610px) and (max-width: 700px)",
@@ -280,13 +279,11 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
     media.add(
       "(prefers-reduced-motion: no-preference)",
       () => {
-        lenis = new Lenis({
-          duration: 1.25,
+        const activeLenis = new Lenis({
+          lerp: .12,
           smoothWheel: true,
           syncTouch: false,
-          prevent: (node) => node.closest("dialog") !== null,
         });
-        const activeLenis = lenis;
         // Let one scroller handle each anchor so native fragment scrolling
         // cannot interrupt the animated trip to the section.
         const navigate = (event: MouseEvent) => {
@@ -303,17 +300,9 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
           const top = window.scrollY + target.getBoundingClientRect().top;
           const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
           target.focus({ preventScroll: true });
-          activeLenis.scrollTo(top - padding);
+          activeLenis.scrollTo(top - padding, { duration: 1.05 });
         };
         element.addEventListener("click", navigate);
-        const navigateFilmstrip = (event: Event) => {
-          event.preventDefault();
-          activeLenis.scrollTo((event as CustomEvent<number>).detail, {
-            duration: .48,
-            easing: (t) => t * t * (3 - 2 * t),
-          });
-        };
-        element.addEventListener("filmstrip:navigate", navigateFilmstrip);
         activeLenis.on("scroll", ScrollTrigger.update);
         const tick = (time: number) => activeLenis.raf(time * 1000);
         gsap.ticker.add(tick);
@@ -427,33 +416,11 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
         });
         let refreshTimer = 0;
         resizeObserver.observe(element.querySelector("main")!);
-        const onDialog = (event: Event) => {
-          if ((event.target as HTMLElement).tagName === "DIALOG") {
-            if (element.querySelector("dialog[open]")) activeLenis.stop();
-            else activeLenis.start();
-          }
-        };
-        const dialogObserver = new MutationObserver(() => {
-          if (element.querySelector("dialog[open]")) activeLenis.stop();
-          else activeLenis.start();
-        });
-        const dialog = element.querySelector("dialog");
-        if (dialog)
-          dialogObserver.observe(dialog, {
-            attributes: true,
-            attributeFilter: ["open"],
-          });
-        element.addEventListener("close", onDialog, true);
-
         return () => {
           gsap.ticker.remove(tick);
           activeLenis.destroy();
           element.removeEventListener("click", navigate);
-          element.removeEventListener("filmstrip:navigate", navigateFilmstrip);
-          lenis = undefined;
           resizeObserver.disconnect();
-          dialogObserver.disconnect();
-          element.removeEventListener("close", onDialog, true);
           clearTimeout(refreshTimer);
         };
       },
