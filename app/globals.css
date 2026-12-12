@@ -320,9 +320,6 @@ img {
   overflow: hidden;
   background: #e3e6dc;
   box-shadow: 0 0 0 1px #353c281a, 0 3px 9px -5px #353c2855;
-  outline: 1px solid transparent;
-  outline-offset: 5px;
-  transition: outline-color 200ms var(--ease);
 }
 .project-media > img {
   display: block;
@@ -558,7 +555,6 @@ img {
   font-weight: 600;
 }
 @media (hover: hover) and (pointer: fine) {
-  .project-media:hover { outline-color: #a4ae8e; }
   .project-title-link:hover { text-decoration: underline 1px; }
 }
 @media (max-width: 700px) {
