@@ -1,16 +1,16 @@
 "use client";
 
 import {
-  ArrowUpToLine, BriefcaseBusiness, Github, Globe, History,
+  ArrowUpToLine, BriefcaseBusiness, History,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import TechStack from "./TechStack";
 import ExperienceSection from "./ExperienceSection";
 import ContactSection from "./ContactSection";
 import KeyboardHero from "./KeyboardHero";
 import ProjectGallery from "./ProjectGallery";
-import PortfolioImage from "./PortfolioImage";
+import ProjectDialog from "./ProjectDialog";
 import type { SelectedProject } from "./portfolio-data";
 const PortfolioMotion = dynamic<{ root: RefObject<HTMLDivElement> }>(
   // Decorative motion must not take down the page if its download fails.
@@ -32,102 +32,6 @@ function Asterisk({ className = "" }: { className?: string }) {
         strokeWidth="14"
       />
     </svg>
-  );
-}
-
-function ProjectDialog({
-  project,
-  onClose,
-}: {
-  project: SelectedProject | null;
-  onClose: () => void;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (!project) {
-      ref.current?.close();
-      return;
-    }
-    const previousOverflow = document.body.style.overflow;
-    ref.current?.showModal();
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [project]);
-  return (
-    <dialog
-      ref={ref}
-      className="project-dialog"
-      aria-labelledby="project-dialog-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-      data-lenis-prevent
-    >
-      {project && (
-        <div className="project-dialog-content" style={{ "--project-ink": project.accent } as CSSProperties}>
-          <button
-            className="dialog-close"
-            onClick={onClose}
-            aria-label="Close project details"
-          >
-            <span /> <span />
-          </button>
-          <header className="project-notes-heading">
-            <span className="project-medium">{project.category}</span>
-            <h2 id="project-dialog-title">{project.title}{project.titleAccent && ` ${project.titleAccent}`}</h2>
-            <p>{project.shortDescription}</p>
-          </header>
-          <div className={`dialog-cover cover-${project.slug}`}>
-            <PortfolioImage
-              src={project.cover}
-              fallbackLabel={project.title}
-              alt={`${project.title} — editorial product presentation`}
-              width={1536}
-              height={1024}
-              sizes="(max-width: 800px) calc(100vw - 32px), 850px"
-              loading="eager"
-            />
-          </div>
-          <div className="dialog-copy">
-            <p>{project.description}</p>
-            <div className="dialog-facts">
-              <div>
-                <span className="eyebrow">My contribution</span>
-                <p>{project.role}</p>
-              </div>
-              <div>
-                <span className="eyebrow">Project status</span>
-                <p>{project.status}</p>
-              </div>
-            </div>
-            <div className="project-tags">
-              {(project.stack || project.highlights).map((item) => (
-                <span key={item}>{item}</span>
-              ))}
-            </div>
-            <a
-              href={project.cta.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pill-button ink-button"
-            >
-              {project.cta.label}
-              {project.cta.variant === "github" ? <Github aria-hidden="true" /> : <Globe aria-hidden="true" />}
-            </a>
-            <p className="cover-caption">
-              Cover art inspired by the product. Explore the live project for
-              the actual experience.
-            </p>
-          </div>
-        </div>
-      )}
-    </dialog>
   );
 }
 

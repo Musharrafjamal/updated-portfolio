@@ -31,8 +31,9 @@ function Caption({ project, onOpen }: { project: SelectedProject; onOpen: OpenNo
   );
 }
 
-function alignProject(section: HTMLElement, travel: number, index: number) {
-  const top = window.scrollY + section.getBoundingClientRect().top + travel * index / (frames.length - 1);
+function alignProject(section: HTMLElement, stage: HTMLElement, travel: number, index: number) {
+  const inset = parseFloat(getComputedStyle(stage).top);
+  const top = window.scrollY + section.getBoundingClientRect().top - inset + travel * index / (frames.length - 1);
   if (Math.abs(window.scrollY - top) <= 1) return;
   const request = new CustomEvent("filmstrip:navigate", { detail: top, bubbles: true, cancelable: true });
   if (section.dispatchEvent(request)) window.scrollTo({ top, behavior: "smooth" });
@@ -63,6 +64,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
     if (!rail) return;
     viewport.scrollLeft = 0;
     let travel = 0;
+    let inset = 0;
     let target = 0;
     let displayed = 0;
     let animation = 0;
@@ -72,11 +74,11 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
     let timer: ReturnType<typeof setTimeout> | undefined;
     const last = frames.length - 1;
 
-    const position = () => -section.getBoundingClientRect().top / travel;
+    const position = () => (inset - section.getBoundingClientRect().top) / travel;
     const settle = () => {
       const progress = position();
       if (touching || progress <= 0 || progress >= 1 || document.querySelector("dialog[open]")) return;
-      alignProject(section, travel, Math.round(progress * last));
+      alignProject(section, scene, travel, Math.round(progress * last));
     };
     const scheduleSettle = () => {
       clearTimeout(timer);
@@ -119,6 +121,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
     };
     const measure = () => {
       travel = Math.max(1, section.offsetHeight - scene.offsetHeight);
+      inset = parseFloat(getComputedStyle(scene).top);
       render();
     };
     const onScroll = () => {
@@ -133,6 +136,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
     observer.observe(section);
     observer.observe(scene);
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
     window.addEventListener("touchstart", onTouch, { passive: true });
     window.addEventListener("touchend", onTouch, { passive: true });
     window.addEventListener("touchcancel", onTouch, { passive: true });
@@ -141,6 +145,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
       clearTimeout(timer);
       cancelAnimationFrame(animation);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
       window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("touchend", onTouch);
       window.removeEventListener("touchcancel", onTouch);
@@ -186,7 +191,7 @@ export default function ProjectGallery({ onOpen, detailsOpen }: { onOpen: OpenNo
       const section = runway.current;
       const index = Math.max(0, Math.min(frames.length - 1, active + (forward ? 1 : -1)));
       const travel = section.offsetHeight - stage.current.offsetHeight;
-      alignProject(section, travel, index);
+      alignProject(section, stage.current, travel, index);
       return;
     }
     const max = track.scrollWidth - track.clientWidth;
