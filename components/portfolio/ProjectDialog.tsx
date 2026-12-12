@@ -1,49 +1,10 @@
 "use client";
 
 import { Github, Globe, X } from "lucide-react";
-import { useEffect, useRef, type PointerEvent } from "react";
-import PortfolioImage from "./PortfolioImage";
+import { useEffect, useRef } from "react";
+import ProjectPreview from "./ProjectPreview";
 import type { SelectedProject } from "./portfolio-data";
 import "./project-dialog.css";
-
-function ProjectPreview({ project }: { project: SelectedProject }) {
-  function tilt(event: PointerEvent<HTMLElement>) {
-    if (event.pointerType !== "mouse") return;
-    const scene = event.currentTarget;
-    const bounds = scene.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    scene.style.setProperty("--pointer-roll", `${x * 14}deg`);
-    scene.style.setProperty("--pointer-pitch", `${y * -12}deg`);
-  }
-
-  return (
-    <figure
-      className="project-preview"
-      onPointerMove={tilt}
-      onPointerLeave={(event) => {
-        event.currentTarget.style.removeProperty("--pointer-roll");
-        event.currentTarget.style.removeProperty("--pointer-pitch");
-      }}
-    >
-      <div className="project-preview-rig">
-        <span className="project-preview-layer project-preview-base" aria-hidden="true" />
-        <span className="project-preview-layer project-preview-middle" aria-hidden="true" />
-        <div className="project-preview-face">
-          <PortfolioImage
-            src={project.cover}
-            fallbackLabel={project.title}
-            alt={`Product mockup for ${project.title}`}
-            width={1536}
-            height={1024}
-            sizes="(max-width: 740px) 76vw, (max-width: 1120px) 43vw, 480px"
-            loading="eager"
-          />
-        </div>
-      </div>
-    </figure>
-  );
-}
 
 export default function ProjectDialog({
   project,
@@ -109,7 +70,7 @@ export default function ProjectDialog({
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </header>
-              <ProjectPreview project={project} />
+              <ProjectPreview key={project.slug} project={project} />
             </div>
             <div className="project-dialog-notes">
               <p>{project.description}</p>
