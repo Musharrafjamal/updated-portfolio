@@ -4,6 +4,7 @@ import { useEffect, type RefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { bindSectionNavigation } from "./sectionNavigation";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -143,6 +144,7 @@ function mountBadge(badge: HTMLElement, cards: HTMLElement[]) {
       });
     });
   };
+  // Preload on approach, but don't start WebGL after a jump past the badge.
   const observer = new IntersectionObserver(async (entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     observer.disconnect();
@@ -161,7 +163,7 @@ function mountBadge(badge: HTMLElement, cards: HTMLElement[]) {
       // The printed cards also follow the active role if WebGL or an asset fails.
       releaseModel();
     }
-  }, { rootMargin: "500px 0px" });
+  }, { rootMargin: "0px 0px 500px" });
   function releaseModel() {
     canvas.remove();
     model?.dispose();
@@ -331,26 +333,7 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
         const activeLenis = matchMedia("(hover: hover) and (pointer: fine)").matches
           ? new Lenis({ lerp: .12, smoothWheel: true, syncTouch: false })
           : null;
-        // Let one scroller handle each anchor so native fragment scrolling
-        // cannot interrupt the animated trip to the section.
-        const navigate = (event: MouseEvent) => {
-          if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
-              event.ctrlKey || event.shiftKey || event.altKey) return;
-          const link = event.target instanceof Element
-            ? event.target.closest<HTMLAnchorElement>('a[href^="#"]')
-            : null;
-          if (!link || link.target || link.hasAttribute("download")) return;
-          const target = document.getElementById(link.hash.slice(1));
-          if (!target) return;
-          event.preventDefault();
-          if (location.hash !== link.hash) history.pushState(null, "", link.hash);
-          const top = window.scrollY + target.getBoundingClientRect().top;
-          const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
-          target.focus({ preventScroll: true });
-          if (activeLenis) activeLenis.scrollTo(top - padding, { duration: 1.05 });
-          else window.scrollTo({ top: top - padding, behavior: "smooth" });
-        };
-        element.addEventListener("click", navigate);
+        const unbindNavigation = bindSectionNavigation(element, activeLenis);
         const tick = (time: number) => activeLenis?.raf(time * 1000);
         if (activeLenis) {
           activeLenis.on("scroll", ScrollTrigger.update);
@@ -456,8 +439,8 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
         resizeObserver.observe(main);
         return () => {
           gsap.ticker.remove(tick);
+          unbindNavigation();
           activeLenis?.destroy();
-          element.removeEventListener("click", navigate);
           resizeObserver.disconnect();
           clearTimeout(refreshTimer);
         };

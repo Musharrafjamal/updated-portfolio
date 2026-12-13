@@ -1,6 +1,6 @@
 "use client";
 
-import { BriefcaseBusiness, History } from "lucide-react";
+import { ArrowUp, BriefcaseBusiness, History } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRef, type RefObject } from "react";
 import TechStack from "./TechStack";
@@ -9,6 +9,7 @@ import ContactSection from "./ContactSection";
 import KeyboardHero from "./KeyboardHero";
 import ProjectGallery from "./ProjectGallery";
 import SiteFooter from "./SiteFooter";
+import "./section-navigation.css";
 const PortfolioMotion = dynamic<{ root: RefObject<HTMLDivElement> }>(
   // Decorative motion must not take down the page if its download fails.
   () => import("./PortfolioMotion").catch(() => ({ default: () => null })),
@@ -90,6 +91,18 @@ export default function Portfolio() {
         <ContactSection />
       </main>
       <SiteFooter emblem={<Asterisk />} />
+      <div className="key-passage" aria-hidden="true">
+        <div className="passage-paper" />
+        <span className="passage-arrow"><ArrowUp /></span>
+        <div className="passage-disc" />
+        <div className="passage-envelope">
+          <i className="fold-left" />
+          <i className="fold-right" />
+          <i className="fold-bottom" />
+          <i className="fold-top" />
+        </div>
+        <div className="passage-mark"><Asterisk /></div>
+      </div>
     </div>
   );
 }

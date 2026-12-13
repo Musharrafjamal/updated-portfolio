@@ -230,6 +230,11 @@ img {
   padding-block: clamp(64px, 8vw, 128px);
 }
 .about-label { padding-top: .75em; }
+.about-section:focus { outline: none; }
+.about-section:focus-visible .about-label {
+  padding-inline-start: 8px;
+  border-inline-start: 3px solid #54663b;
+}
 .about-note { max-width: 60rem; }
 .about-note h2 {
   font-size: clamp(34px, 5.1vw, 82px);

@@ -1,0 +1,106 @@
+.key-passage {
+  display: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 55;
+  pointer-events: none;
+  contain: strict;
+}
+.key-passage[data-section] { display: block; }
+.passage-mark, .passage-disc {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.passage-mark {
+  display: grid;
+  place-items: center;
+  width: clamp(84px, 29vmin, 190px);
+  color: var(--ink);
+}
+.passage-mark svg { width: 100%; height: 100%; }
+.passage-disc {
+  width: 100vmax;
+  background: var(--lime);
+}
+.key-passage:not([data-section="about"]) .passage-disc,
+.key-passage:not([data-section="contact"]) .passage-envelope,
+.key-passage:not([data-section="top"]) :is(.passage-arrow, .passage-paper),
+.key-passage[data-section="top"] .passage-mark { display: none; }
+
+/* Both perforated edges sit just outside the viewport during the jump. */
+.passage-paper {
+  position: absolute;
+  inset: -12px 0;
+  background: url("/images/paper-stock.svg") 0 0 / 224px,
+    repeating-radial-gradient(ellipse 42% 110% at 50% 116%, transparent 0 16px, #687d4933 17px, transparent 18px),
+    linear-gradient(115deg, #ebeedf, #dce5c4);
+  mask:
+    radial-gradient(circle at 50% 0, transparent 5px, black 5.75px) top center / 20px 51% repeat-x,
+    radial-gradient(circle at 50% 100%, transparent 5px, black 5.75px) bottom center / 20px 51% repeat-x;
+}
+.passage-arrow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: clamp(88px, 23vmin, 158px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--lime);
+  box-shadow: inset 0 3px 2px #ffffff42, 0 8px 14px #11160e29;
+}
+.passage-arrow svg { width: 60%; height: 60%; }
+
+/* The folds overlap at their seams so the anchor jump stays covered. */
+.passage-envelope, .passage-envelope i {
+  position: absolute;
+  inset: -1px;
+}
+.passage-envelope { overflow: hidden; }
+.passage-envelope i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/images/paper-stock.svg") 0 0 / 260px;
+}
+.fold-left {
+  clip-path: polygon(0 0, 56% 54%, 0 100%);
+  background: linear-gradient(145deg, #859454, #bdc88e 48%, #687847);
+}
+.fold-right {
+  clip-path: polygon(100% 0, 44% 54%, 100% 100%);
+  background: linear-gradient(-145deg, #798849, #b5c487 48%, #657745);
+}
+.fold-bottom {
+  clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+  background: radial-gradient(ellipse at 50% 32%, #536435 4%, transparent 53%),
+    linear-gradient(160deg, #edf0bd, #a4b477);
+}
+.fold-top {
+  clip-path: polygon(0 0, 100% 0, 100% 1%, 50% 62%, 0 1%);
+  background: radial-gradient(ellipse at 50% 63%, #6b7a473b, transparent 36%),
+    linear-gradient(145deg, #e9efc5, #c4d397 51%, #9faf71);
+}
+[data-section="contact"] .passage-mark {
+  top: 58.6%;
+  width: clamp(76px, 17vmin, 144px);
+  background: linear-gradient(140deg, #acbc74, #627843 62%, #82974e);
+  box-shadow: inset 2px 3px 3px #d3e299, inset -3px -5px 5px #364727,
+    0 4px 1px #40512a, 0 12px 20px #26341d55;
+  color: #394c26;
+}
+[data-section="contact"] .passage-mark svg {
+  width: 78%;
+  height: 78%;
+  padding: 12%;
+  border-radius: 50%;
+  box-shadow: inset 2px 3px 5px #263616bb, inset -1px -2px 2px #e3f3ad75;
+}

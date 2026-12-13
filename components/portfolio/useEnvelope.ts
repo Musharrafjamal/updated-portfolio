@@ -160,7 +160,7 @@ export function useEnvelope(status: MailStatus, onArrival: () => void) {
     // Wait until its center reaches 65% down the screen so the flap and
     // the sheet have room to move. Cap the travel in short landscape views.
     function checkPosition() {
-      if (entered || reduced.matches || state !== "idle") return;
+      if (entered || reduced.matches || state !== "idle" || root.hasAttribute("data-landing")) return;
       const { top, height } = root.getBoundingClientRect();
       const center = top + Math.min(height, window.innerHeight) / 2;
       const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
@@ -182,6 +182,7 @@ export function useEnvelope(status: MailStatus, onArrival: () => void) {
       }
     );
     observer.observe(root);
+    root.addEventListener("envelope-arrived", checkPosition);
     window.addEventListener("resize", checkPosition);
     card.addEventListener("focusin", revealOnFocus);
     reduced.addEventListener("change", changeMotion);
@@ -215,6 +216,7 @@ export function useEnvelope(status: MailStatus, onArrival: () => void) {
     };
     return () => {
       observer.disconnect();
+      root.removeEventListener("envelope-arrived", checkPosition);
       window.removeEventListener("scroll", checkPosition);
       window.removeEventListener("resize", checkPosition);
       reduced.removeEventListener("change", changeMotion);

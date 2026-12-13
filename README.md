@@ -15,6 +15,8 @@ Open http://localhost:3030. For a production preview, run `npm run build` follow
 
 The page combines Manrope with Instrument Serif, warm ivory surfaces, ink typography, and a lime accent. Four animated keycaps link to Work, About, Contact, and the résumé. The résumé key opens `public/resume.pdf`. The footer uses the same keyboard controls for social profiles. Lenis smooths wheel scrolling while retaining native touch scrolling.
 
+Tapping Work fans out the project prints as the gallery scrolls into place. About expands the lime asterisk and Contact folds the page into the sealed envelope. Back to top lifts the footer’s perforated paper and brings the hero keys back in sequence. The longer jumps happen while the page is covered. Keyboard navigation and reduced motion skip these effects. A new gesture or Escape interrupts a transition.
+
 On phones the work history tickets slide into place with turning portraits. Each turn runs independently of scrolling and resets only when its ticket is fully below the viewport. Each ticket expands to show highlights and tools. On larger screens the badge follows the active role. The contact envelope opens as its center reaches 65% of the viewport height, with an immediate reveal for keyboard focus or reduced motion.
 
 The Work section and `/projects` share a gallery of five overlapping prints. Select a side print, drag horizontally, swipe or use the arrow keys to change projects. Vertical scrolling stays free.
@@ -40,6 +42,7 @@ The Vercel project `portfolio` serves `musharrafjamal.com` from its Production e
 - `components/portfolio/TechStack.tsx`: tool groups and brand marks.
 - `components/work/data.ts`: project facts, roles, technology, and destination URLs.
 - `components/portfolio/usePortfolioMotion.ts`: GSAP/Lenis behavior and cleanup.
+- `components/portfolio/sectionNavigation.ts` and `section-navigation.css` handle the hero and footer transitions.
 - `app/globals.css`: responsive page design and interaction states.
 - `components/portfolio/ContactSection.tsx` and `contact.css`: contact experience.
 
