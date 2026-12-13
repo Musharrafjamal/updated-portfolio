@@ -42,6 +42,7 @@ export default function TechStack({ emblem }: { emblem: ReactNode }) {
             {groups.map(({ title, finish, Icon }, index) => (
               <div key={title} className={`stack-layer stack-${finish}`}
                 style={{ "--slot": index, zIndex: groups.length - index } as CSSProperties}>
+                <i className="stack-rim" />
                 <span>
                   {index === 0 && <span className="stack-emblem">{emblem}</span>}
                   <Icon className="stack-glyph" strokeWidth={1.65} />

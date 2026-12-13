@@ -12,8 +12,11 @@ function animateTechStack(root: HTMLElement) {
   if (!section) return;
   const layers = Array.from(section.querySelectorAll<HTMLElement>(".stack-layer"));
   const panels = Array.from(section.querySelectorAll<HTMLElement>(".stack-group"));
+  const rims = layers.map((layer) => layer.querySelector<HTMLElement>(".stack-rim")!);
+  const faces = layers.map((layer) => layer.querySelector<HTMLElement>("span")!);
   const glyphs = layers.map((layer) => layer.querySelector<SVGElement>(".stack-glyph")!);
-  const tools = panels.map((panel) => Array.from(panel.querySelectorAll("li")));
+  const touch = matchMedia("(pointer: coarse)").matches;
+  const tools = panels.map((panel) => touch ? [] : Array.from(panel.querySelectorAll("li")));
   const emblem = section.querySelector<HTMLElement>(".stack-emblem")!;
   const number = section.querySelector<HTMLElement>(".stack-number")!;
   const ticks = section.querySelectorAll<HTMLElement>(".stack-track i");
@@ -26,6 +29,9 @@ function animateTechStack(root: HTMLElement) {
   };
   const pose = { opening: 0, step: 0 };
   let displayed = -1;
+  let lastOpening = -1;
+  const lastSwing = layers.map(() => -1);
+  const lastOpacity = panels.map(() => -1);
   const draw = () => {
     const { opening, step } = pose;
     const first = Math.floor(step);
@@ -41,7 +47,8 @@ function animateTechStack(root: HTMLElement) {
       number.textContent = String(selected + 1).padStart(2, "0");
       ticks.forEach((tick, i) => { tick.dataset.filled = String(i <= selected); });
     }
-    emblem.style.opacity = String(1 - phase(opening, .2, .7));
+    const unfolding = opening !== lastOpening;
+    if (unfolding) emblem.style.opacity = String(1 - phase(opening, .2, .7));
     layers.forEach((layer, i) => {
       const slot = (i - first + count) % count;
       const outgoing = slot === 0;
@@ -51,24 +58,31 @@ function animateTechStack(root: HTMLElement) {
         : face(slot) + (face(slot - 1) - face(slot)) * rise;
       // Exchange depth only while the moving plate is clear of the stack.
       layer.style.zIndex = String(outgoing && t >= .5 ? 0 : count - slot);
-      layer.style.setProperty("--lift", `${(i - 2.5) * 5 * (1 - opening) + level * opening}%`);
-      layer.style.setProperty("--slide", `${swing * 111}%`);
-      layer.style.setProperty("--size", String(1 - .23 * swing));
-      layer.style.setProperty("--bank", `${-34 * swing}deg`);
-      layer.style.setProperty("--turn", `${4 - 45 * opening + 18 * swing}deg`);
-      layer.style.setProperty("--tilt", `${29 + 27 * opening}deg`);
-      layer.style.setProperty("--round", `${50 - 33 * opening}%`);
+      // Animate the two surfaces directly. Inherited custom properties would
+      // invalidate the style of every descendant on every frame.
+      const lift = (i - 2.5) * 5 * (1 - opening) + level * opening;
+      layer.style.transform = `translate3d(${swing * 111}%, ${lift - 50}%, 0) scale(${1 - .23 * swing})`;
+      if (unfolding) layer.style.borderRadius = `${50 - 33 * opening}%`;
+      if (unfolding || swing !== lastSwing[i]) {
+        const rotation = `rotateY(${-34 * swing}deg) rotateX(${29 + 27 * opening}deg) rotateZ(${4 - 45 * opening + 18 * swing}deg)`;
+        rims[i].style.transform = rotation;
+        faces[i].style.transform = rotation;
+        lastSwing[i] = swing;
+      }
       const focus = outgoing ? 1 - phase(t, .23, .66) : slot === 1 ? phase(t, .33, .76) : 0;
       glyphs[i].style.opacity = String(focus * phase(opening, .35, .92));
     });
+    lastOpening = opening;
 
     panels.forEach((panel, i) => {
       const distance = i - step;
       const opacity = (distance > 0 ? phase(1 - distance, .45, .72) : 1 - phase(-distance, .18, .47))
         * phase(opening, .15, .68);
+      if (!opacity && lastOpacity[i] === 0) return;
+      lastOpacity[i] = opacity;
       panel.style.opacity = String(opacity);
       panel.style.pointerEvents = opacity > .5 ? "" : "none";
-      panel.style.transform = `translateY(${Math.sign(distance) * (1 - opacity) * 20}px)`;
+      panel.style.transform = `translate3d(0, ${Math.sign(distance) * (1 - opacity) * 20}px, 0)`;
       if (Math.abs(distance) >= 1) return;
       tools[i].forEach((tool, index) => {
         const delay = index * .013;
@@ -81,7 +95,7 @@ function animateTechStack(root: HTMLElement) {
   };
 
   // Let each turn finish even when the reader stops scrolling midway.
-  const turn = gsap.quickTo(pose, "step", { duration: .92, ease: "sine.inOut", onUpdate: draw });
+  const turn = gsap.quickTo(pose, "step", { duration: touch ? .58 : .92, ease: "sine.inOut", onUpdate: draw });
   let current = -1;
   const sync = (trigger: ScrollTrigger) => {
     const next = Math.round(trigger.progress * (count - 1));
@@ -102,7 +116,7 @@ function animateTechStack(root: HTMLElement) {
   sync(sequence);
   return () => {
     delete section.dataset.sequence;
-    for (const node of [...layers, ...glyphs, emblem, ...panels, ...tools.flat()]) {
+    for (const node of [...layers, ...rims, ...faces, ...glyphs, emblem, ...panels, ...tools.flat()]) {
       node.removeAttribute("style");
     }
     layers.forEach((layer, i) => {
@@ -175,32 +189,31 @@ function animateCareerTickets(root: HTMLElement) {
     scrollTrigger: { trigger: section, start: "top 94%", toggleActions: "play none none reverse" },
   });
 
-  section.querySelectorAll<HTMLElement>(".career-entries > li").forEach((row, i) => {
-    const side = i % 2 ? 1 : -1;
-    const card = row.querySelector(".career-entry");
-    // The untransformed list item remains the reference when a ticket unfolds.
-    // Finish the portrait turn even if the visitor stops scrolling mid-entry.
-    gsap.timeline({
-      scrollTrigger: { trigger: row, start: "top 96%", toggleActions: "play none none reverse" },
-    })
-      .from(card, {
-        xPercent: 9 * side, y: 58, rotation: 6 * side, scale: .92,
-        opacity: 0, duration: .72, ease: "power3.out",
-      }, 0)
-      .from(row.querySelector(".career-photo-print"), {
-        transformPerspective: 560, rotationY: 178 * side, rotationZ: -18 * side,
-        scale: .86, duration: .85, ease: "back.out(1.15)",
-      }, .14)
-      .from(row.querySelector(".career-copy"), {
-        y: 16, opacity: 0, duration: .42, ease: "power2.out",
-      }, .18);
-
+  const rows = section.querySelectorAll<HTMLElement>(".career-entries > li");
+  // Watch the stationary row. Let a turn finish through small scroll reversals
+  // and only rearm it when the entire ticket is below the viewport again.
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, intersectionRatio, isIntersecting, boundingClientRect } of entries) {
+      if (intersectionRatio >= .08 || boundingClientRect.top < 0) {
+        target.setAttribute("data-ticket", "entered");
+      } else if (!isIntersecting) {
+        target.setAttribute("data-ticket", "waiting");
+      }
+    }
+  }, { threshold: [0, .08] });
+  rows.forEach((row) => {
+    row.dataset.ticket = "waiting";
+    observer.observe(row);
     // The engraved rings drift with the scroll while the copy stays put.
     gsap.fromTo(row.querySelector(".career-engraving span"), { y: 32 }, {
       y: -32, ease: "none",
       scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: .35 },
     });
   });
+  return () => {
+    observer.disconnect();
+    rows.forEach((row) => delete row.dataset.ticket);
+  };
 }
 
 function animateCareerBadge(root: HTMLElement, sideBySide: boolean, motion: boolean) {
@@ -308,17 +321,16 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
     }, (context) => {
       const { desktop, sideBySide, motion } = context.conditions!;
       if (desktop) return animateCareerBadge(element, sideBySide, motion);
-      if (motion) animateCareerTickets(element);
+      if (motion) return animateCareerTickets(element);
     }, element);
 
     media.add(
       "(prefers-reduced-motion: no-preference)",
       () => {
-        const activeLenis = new Lenis({
-          lerp: .12,
-          smoothWheel: true,
-          syncTouch: false,
-        });
+        // Touch scrolling already drives ScrollTrigger through native events.
+        const activeLenis = matchMedia("(hover: hover) and (pointer: fine)").matches
+          ? new Lenis({ lerp: .12, smoothWheel: true, syncTouch: false })
+          : null;
         // Let one scroller handle each anchor so native fragment scrolling
         // cannot interrupt the animated trip to the section.
         const navigate = (event: MouseEvent) => {
@@ -335,12 +347,15 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
           const top = window.scrollY + target.getBoundingClientRect().top;
           const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
           target.focus({ preventScroll: true });
-          activeLenis.scrollTo(top - padding, { duration: 1.05 });
+          if (activeLenis) activeLenis.scrollTo(top - padding, { duration: 1.05 });
+          else window.scrollTo({ top: top - padding, behavior: "smooth" });
         };
         element.addEventListener("click", navigate);
-        activeLenis.on("scroll", ScrollTrigger.update);
-        const tick = (time: number) => activeLenis.raf(time * 1000);
-        gsap.ticker.add(tick);
+        const tick = (time: number) => activeLenis?.raf(time * 1000);
+        if (activeLenis) {
+          activeLenis.on("scroll", ScrollTrigger.update);
+          gsap.ticker.add(tick);
+        }
 
         select<HTMLElement>("[data-reveal]").forEach((item) => {
           gsap.from(item, {
@@ -394,19 +409,7 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
             ease: "none",
             paused: true,
           });
-          ScrollTrigger.create({
-            trigger: ".craft-marquee",
-            start: "top bottom",
-            end: "bottom top",
-            onToggle: (self) => (self.isActive ? tween.play() : tween.pause()),
-            onUpdate: (self) => {
-              gsap.to(tween, {
-                timeScale: 1 + Math.min(Math.abs(self.getVelocity()) / 550, 3),
-                duration: 0.5,
-                overwrite: true,
-              });
-            },
-          });
+          const speed = gsap.quickTo(tween, "timeScale", { duration: .5 });
           gsap.fromTo(
             ".craft-marquee",
             { rotation: -4, scale: 1.08 },
@@ -419,6 +422,9 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
                 start: "top bottom",
                 end: "bottom top",
                 scrub: 1.2,
+                onToggle: (self) => (self.isActive ? tween.play() : tween.pause()),
+                onUpdate: (self) => speed(1 + Math.min(Math.abs(self.getVelocity()) / 550, 3)),
+                onScrubComplete: () => speed(1),
               },
             },
           );
@@ -434,15 +440,23 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
           });
         }
 
-        const resizeObserver = new ResizeObserver(() => {
+        // Media has reserved space. Only remeasure triggers when the layout
+        // actually changes, e.g. after a visitor expands an experience ticket.
+        let refreshTimer = 0;
+        const main = element.querySelector("main")!;
+        let height = main.offsetHeight;
+        let width = main.offsetWidth;
+        const resizeObserver = new ResizeObserver(([{ contentRect }]) => {
+          if (Math.round(contentRect.height) === height && Math.round(contentRect.width) === width) return;
+          height = Math.round(contentRect.height);
+          width = Math.round(contentRect.width);
           window.clearTimeout(refreshTimer);
           refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 160);
         });
-        let refreshTimer = 0;
-        resizeObserver.observe(element.querySelector("main")!);
+        resizeObserver.observe(main);
         return () => {
           gsap.ticker.remove(tick);
-          activeLenis.destroy();
+          activeLenis?.destroy();
           element.removeEventListener("click", navigate);
           resizeObserver.disconnect();
           clearTimeout(refreshTimer);
@@ -519,6 +533,7 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
     );
 
     const context = gsap.context(() => {
+      if (CSS.supports("animation-timeline: scroll()")) return;
       gsap.to(".reading-progress", {
         scaleX: 1,
         ease: "none",
@@ -530,22 +545,10 @@ export function usePortfolioMotion(root: RefObject<HTMLDivElement>) {
         },
       });
     }, element);
-    let refreshFrame = 0;
-    const imageLoad = () => {
-      cancelAnimationFrame(refreshFrame);
-      refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
-    };
-    const images = select<HTMLImageElement>("img");
-    images.forEach((image) => image.addEventListener("load", imageLoad));
-    document.fonts.ready.then(() => {
-      if (element.isConnected) imageLoad();
-    });
 
     return () => {
       media.revert();
       context.revert();
-      cancelAnimationFrame(refreshFrame);
-      images.forEach((image) => image.removeEventListener("load", imageLoad));
     };
   }, [root]);
 }

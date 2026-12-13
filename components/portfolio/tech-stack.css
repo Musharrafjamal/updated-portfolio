@@ -35,26 +35,23 @@
   filter: blur(9px);
 }
 .stack-layer {
-  --turn: -41deg;
   --lift: calc((var(--slot) - 2.5) * 14%);
-  --tilt: 56deg;
-  --round: 17%;
   position: absolute;
   width: 62%;
   aspect-ratio: 1;
   left: 19%;
   top: 50%;
-  transform: translate(var(--slide, 0%), calc(-50% + var(--lift))) scale(var(--size, 1));
+  transform: translateY(calc(-50% + var(--lift)));
+  border-radius: 17%;
 }
-.stack-layer::before,
+.stack-rim,
 .stack-layer > span {
   position: absolute;
   inset: 0;
-  border-radius: var(--round);
-  transform: rotateY(var(--bank, 0deg)) rotateX(var(--tilt)) rotateZ(var(--turn));
+  border-radius: inherit;
+  transform: rotateX(56deg) rotateZ(-41deg);
 }
-.stack-layer::before {
-  content: "";
+.stack-rim {
   translate: 0 3.4%;
   background: var(--edge);
   box-shadow: -9px 16px 16px -6px #20251442, -2px 5px 6px #20251426;

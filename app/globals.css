@@ -156,6 +156,15 @@ img {
   transform: scaleX(0);
   transform-origin: left;
 }
+@supports (animation-timeline: scroll()) {
+  @keyframes reading-progress {
+    to { transform: scaleX(1); }
+  }
+  .reading-progress {
+    animation: reading-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
 .motion-line {
   display: block;
   overflow: hidden;

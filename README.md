@@ -15,7 +15,7 @@ Open http://localhost:3030. For a production preview, run `npm run build` follow
 
 The page combines Manrope with Instrument Serif, warm ivory surfaces, ink typography, and a lime accent. Four animated keycaps link to Work, About, Contact, and the résumé. The résumé key opens `public/resume.pdf`. The footer uses the same keyboard controls for social profiles. Lenis smooths wheel scrolling while retaining native touch scrolling.
 
-On phones the work history tickets slide into place with turning portraits. Each ticket expands to show highlights and tools. On larger screens the badge follows the active role. The contact envelope opens as its center reaches 65% of the viewport height, with an immediate reveal for keyboard focus or reduced motion.
+On phones the work history tickets slide into place with turning portraits. Each turn runs independently of scrolling and resets only when its ticket is fully below the viewport. Each ticket expands to show highlights and tools. On larger screens the badge follows the active role. The contact envelope opens as its center reaches 65% of the viewport height, with an immediate reveal for keyboard focus or reduced motion.
 
 The Work section and `/projects` share a gallery of five overlapping prints. Select a side print, drag horizontally, swipe or use the arrow keys to change projects. Vertical scrolling stays free.
 
@@ -23,7 +23,7 @@ The center print, title and View project button reveal project notes and a produ
 
 ## Sharing
 
-Metadata uses the verified public domain `https://musharrafjamal.com`, including canonical and Open Graph URLs and a Twitter large-image card. The generated social banner is `public/musharraf-jamal-social-v1.jpg`, a 1200×630 JPEG with the portrait, MJ personal identity and domain. Its fresh URL avoids reusing the prior banner's cached URL. These assets and metadata become publicly available when this branch is deployed; actual link previews depend on each social platform's surfaces and caching. The 67 KB JPEG can also be shared directly.
+The homepage and `/projects` use the same Open Graph and Twitter large-image card from `lib/site.ts`. The banner at `public/musharraf-jamal-social-v5.jpg` is a 1200×630 JPEG (244 KiB) pairing a cutout of the original hero photograph with a lime asterisk, black display type and a red brush signature. Its versioned URL avoids reusing the old image cache. After deployment, platforms may still cache the page metadata until they crawl it again.
 
 The Vercel project `portfolio` serves `musharrafjamal.com` from its Production environment. `www.musharrafjamal.com` permanently redirects to the root address with HTTP 308. Cloudflare manages DNS with automatic TTL and DNS-only CNAME records for `@` and `www`, both targeting `1979cc5bbdd0f08c.vercel-dns-017.com`. Cloudflare flattens the root CNAME; Vercel manages HTTPS certificates. The robots file and sitemap use the same root domain.
 
@@ -66,17 +66,18 @@ The built-in image generation tool created the artwork. Prompts and source notes
 - `output/imagegen/portrait-prompt.md`
 - `output/imagegen/greenloom-v2-prompt.md` (cleaner replacement Greenloom cover)
 - `output/imagegen/greenloom-v3-prompt.md` (current cube logo and audit-trail presentation)
-- `output/imagegen/musharraf-jamal-social-prompt.md` (current personal identity social sharing banner)
+- `output/imagegen/musharraf-jamal-social-prompt.md` (original personal identity banner)
+- `output/imagegen/musharraf-jamal-social-v4-prompt.md` (dark photographic banner)
+- `output/imagegen/musharraf-jamal-social-v5-prompt.md` (current poster design)
 
 Project research corrected Greenloom's current payment-reconciliation positioning and visual identity from its [live website](https://greenloom.ai/en), Snaplock's documented PostgreSQL/MongoDB backup support, and Revizer's stack using the existing résumé.
 
 ## Performance and loading
 
-- Active portrait and project artwork use compressed WebP sources, static imports, responsive `next/image` sizing, and embedded blur previews. Next negotiates AVIF/WebP, preserves image dimensions, and caches generated variants. Only the hero portrait is prioritized; dialog artwork loads on opening.
-- The social banner is 67 KB (previously 1.09 MB). The portrait source is 35 KB (previously 122 KB).
+- The hero portrait, gallery covers and mobile experience photos use responsive `next/image` sizes. Next negotiates AVIF/WebP and caches the generated variants. The desktop badge keeps the original portraits for its texture.
 - The Revizer film has a 4.3 MB 1080p/60 fps desktop version and a 2.5 MB 720p/30 fps mobile version, both with stereo audio, H.264/AAC, and fast-start metadata. Versioned URLs have immutable cache headers and support HTTP range streaming. The original source remains for compatibility.
-- No video source is attached before the film enters view. Browsers reporting Data Saver or a 2G/3G connection, and reduced-motion users, load it only after pressing Play. A poster stays visible until a decoded frame is ready; delayed buffering shows a status indicator, and network failures expose Retry while project details remain available.
-- Motion code is loaded separately from the initial interactive page bundle (106 KB, previously 156 KB). Delayed motion code does not replay the hero entrance over content already being read. Image-triggered scroll measurements are batched per animation frame.
+- The film loads on entering view or pressing Play. Phones and browsers reporting Data Saver or a 2G/3G connection use the mobile version. Playback pauses when the film leaves view or the page is hidden.
+- Motion code loads separately from the initial page bundle. Touch devices use native scrolling. The tech stack moves its surfaces with direct transforms, and the mobile tool lists move as groups. A resize observer remeasures the page when its layout changes, so loading icons does not refresh every scroll animation.
 - The form keeps its draft after network errors, detects offline submission, disables duplicate sends, and provides feedback after eight seconds of waiting. A network timeout never creates a false delivery confirmation.
 - Original unused artwork and prior social banners remain available for compatibility and are not referenced by the current page.
 

@@ -20,13 +20,6 @@ const siteUrl = site.url;
 const title = "Musharraf Jamal — Engineer, Designer & Builder";
 const description =
   "Engineer. Designer. Builder. Explore Musharraf Jamal's selected web, mobile and AI products — thoughtfully built from the first idea to the final interaction.";
-const socialImage = {
-  url: site.socialImage,
-  width: 1200,
-  height: 630,
-  type: "image/jpeg",
-  alt: "Musharraf Jamal. Engineer. Designer. Builder. musharrafjamal.com",
-};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -42,13 +35,13 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName: site.name,
     type: "website",
-    images: [socialImage],
+    images: [site.socialImage],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: [{ url: socialImage.url, alt: socialImage.alt }],
+    images: [site.socialImage],
   },
   icons: {
     icon: [

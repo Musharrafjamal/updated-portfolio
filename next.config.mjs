@@ -21,6 +21,8 @@ const nextConfig = {
       "/videos/revizer/product-film-mobile-v1.mp4",
       "/sharcode-social-card-v3.jpg",
       "/musharraf-jamal-social-v1.jpg",
+      "/musharraf-jamal-social-v4.jpg",
+      "/musharraf-jamal-social-v5.jpg",
     ].map((source) => ({
       source,
       headers: [

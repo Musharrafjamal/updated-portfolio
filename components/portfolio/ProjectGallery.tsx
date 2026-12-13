@@ -110,7 +110,8 @@ export default function ProjectGallery({ standalone = false }: { standalone?: bo
                     <div className={film ? "work-print film-print" : "work-print"}>
                       {film ? <ProjectFilm active={active} /> : (
                         <PortfolioImage src={item.cover} alt={item.image.alt} fallbackLabel={projectName(item)}
-                          width={1536} height={1024} draggable={false} unoptimized />
+                          width={1536} height={1024} draggable={false}
+                          sizes="(max-width: 623px) 78vw, (max-width: 760px) 486px, (max-width: 980px) 51vw, (max-width: 1680px) 44vw, 740px" />
                       )}
                       <button type="button" className="work-cover" tabIndex={active ? 0 : -1}
                         aria-label={active ? (expanded ? "Return to gallery" : `Explore ${name}`) : `Show ${projectName(item)}`}

@@ -35,7 +35,7 @@ const marks = {
   "REST APIs": <Braces />,
   "Server Actions": <Server />,
   "Socket.IO": logo("socketdotio"),
-  BullMQ: <Image className="tool-bull" src="/images/skills/bullmq.png" width={744} height={256} alt="" />,
+  BullMQ: <Image className="tool-bull" src="/images/skills/bullmq.png" width={744} height={256} sizes="72px" alt="" />,
   "Payload CMS": logo("payload"),
   LangChain: logo("langchain"),
   LangGraph: logo("langgraph"),

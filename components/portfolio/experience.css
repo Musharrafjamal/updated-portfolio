@@ -296,6 +296,7 @@
     margin: 0;
     border-radius: 1px;
     background: var(--stock);
+    backface-visibility: hidden;
   }
   .career-photo-print::before {
     content: "✳";
@@ -361,6 +362,32 @@
   }
 }
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .career-entries > li { --side: -1; }
+  .career-entries > li:nth-child(even) { --side: 1; }
+  [data-ticket="waiting"] .career-entry { opacity: 0; }
+  [data-ticket="entered"] .career-entry {
+    animation: ticket-enter .72s var(--ease) backwards;
+  }
+  [data-ticket="entered"] .career-copy {
+    animation: ticket-copy .42s .18s var(--ease) backwards;
+  }
+  [data-ticket="entered"] .career-photo-print {
+    animation: print-turn .9s .12s cubic-bezier(.36, .06, .23, 1) backwards;
+  }
+  @keyframes ticket-enter {
+    from {
+      opacity: 0;
+      transform: translate3d(calc(9% * var(--side)), 58px, 0) rotate(calc(6deg * var(--side))) scale(.92);
+    }
+  }
+  @keyframes ticket-copy {
+    from { opacity: 0; transform: translateY(16px); }
+  }
+  @keyframes print-turn {
+    from { transform: perspective(680px) rotateY(calc(180deg * var(--side))) rotateZ(calc(-8deg * var(--side))); }
+    to { transform: perspective(680px) rotateY(0deg) rotateZ(0deg); }
+  }
+
   /* The photo pivots at the tape as its ticket passes through the viewport. */
   @supports (animation-timeline: view()) {
     .career-photo {

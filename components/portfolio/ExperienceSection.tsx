@@ -8,17 +8,20 @@ import "./experience.css";
 
 type Job = (typeof experience)[number];
 
-function BadgePortrait({ id }: { id: Job["id"] }) {
+function BadgePortrait({ id, ticket = false }: { id: Job["id"]; ticket?: boolean }) {
   const { photo, x, y, width, contrast, lift } = badgePortraits[id];
+  // The ticket print is at most 78px wide, scaled up to match its source crop.
+  const scale = photo.width / width;
   return (
     <div className="badge-photo">
       <Image
         src={photo}
         alt=""
-        unoptimized
+        unoptimized={!ticket}
+        sizes={ticket ? `${Math.ceil(78 * scale)}px` : undefined}
         style={{
           filter: `contrast(${contrast}) brightness(${1 + lift * .35})`,
-          width: `${100 * photo.width / width}%`,
+          width: `${100 * scale}%`,
           left: `${-100 * x / width}%`,
           top: `${-100 * y * photoRatio / width}%`,
         }}
@@ -50,7 +53,7 @@ function CareerEntry({ job }: { job: Job }) {
       <header className="career-identity">
         <span className="career-engraving" aria-hidden="true"><span /></span>
         <div className="career-photo" aria-hidden="true">
-          <div className="career-photo-print"><BadgePortrait id={job.id} /></div>
+          <div className="career-photo-print"><BadgePortrait id={job.id} ticket /></div>
         </div>
         <p className="career-period">{job.period}</p>
         <h3 id={`title-${job.id}`}>{job.company}</h3>

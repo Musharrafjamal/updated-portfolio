@@ -30,6 +30,7 @@ export function printPose(index: number, position: number) {
 type Drag = {
   id: number;
   left: number;
+  top: number;
   start: number;
   unit: number;
   last: number;
@@ -112,9 +113,9 @@ export function useProjectFan(position: number, select: (position: number) => vo
     if (!event.isPrimary || event.button !== 0) return;
     suppressClick.current = false;
     if (expanded || (event.target as Element).closest(".film-controls")) return;
-    (event.target as Element).setPointerCapture(event.pointerId);
+    if (event.pointerType === "mouse") (event.target as Element).setPointerCapture(event.pointerId);
     drag.current = {
-      id: event.pointerId, left: event.clientX, start: displayed.current,
+      id: event.pointerId, left: event.clientX, top: event.clientY, start: displayed.current,
       unit: Math.max(140, event.currentTarget.clientWidth * .62),
       last: event.clientX, time: event.timeStamp, velocity: 0, moved: false,
     };
@@ -125,6 +126,11 @@ export function useProjectFan(position: number, select: (position: number) => vo
     if (!gesture || gesture.id !== event.pointerId) return;
     const dx = gesture.left - event.clientX;
     if (!gesture.moved) {
+      const dy = Math.abs(event.clientY - gesture.top);
+      if (event.pointerType !== "mouse" && dy >= 7 && dy > Math.abs(dx)) {
+        drag.current = null;
+        return;
+      }
       if (Math.abs(dx) < 7) return;
       gesture.start = displayed.current;
       gesture.moved = true;
