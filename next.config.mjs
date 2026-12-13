@@ -23,6 +23,8 @@ const nextConfig = {
       "/musharraf-jamal-social-v1.jpg",
       "/musharraf-jamal-social-v4.jpg",
       "/musharraf-jamal-social-v5.jpg",
+      "/musharraf-jamal-social-v6.jpg",
+      "/musharraf-jamal-social-v7.jpg",
     ].map((source) => ({
       source,
       headers: [

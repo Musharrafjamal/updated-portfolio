@@ -25,7 +25,7 @@ The center print, title and View project button reveal project notes and a produ
 
 ## Sharing
 
-The homepage and `/projects` use the same Open Graph and Twitter large-image card from `lib/site.ts`. The banner at `public/musharraf-jamal-social-v5.jpg` is a 1200×630 JPEG (244 KiB) pairing a cutout of the original hero photograph with a lime asterisk, black display type and a red brush signature. Its versioned URL avoids reusing the old image cache. After deployment, platforms may still cache the page metadata until they crawl it again.
+The homepage and `/projects` use the same Open Graph and Twitter large-image card from `lib/site.ts`. The banner at `public/musharraf-jamal-social-v7.jpg` is a 1200×630 JPEG (192 KiB). The original hero portrait extends past the edge of a tilted photo print beside a red brush signature. Its versioned URL avoids reusing the old image cache. After deployment, platforms may still cache the page metadata until they crawl it again.
 
 The Vercel project `portfolio` serves `musharrafjamal.com` from its Production environment. `www.musharrafjamal.com` permanently redirects to the root address with HTTP 308. Cloudflare manages DNS with automatic TTL and DNS-only CNAME records for `@` and `www`, both targeting `1979cc5bbdd0f08c.vercel-dns-017.com`. Cloudflare flattens the root CNAME; Vercel manages HTTPS certificates. The robots file and sitemap use the same root domain.
 
@@ -71,7 +71,9 @@ The built-in image generation tool created the artwork. Prompts and source notes
 - `output/imagegen/greenloom-v3-prompt.md` (current cube logo and audit-trail presentation)
 - `output/imagegen/musharraf-jamal-social-prompt.md` (original personal identity banner)
 - `output/imagegen/musharraf-jamal-social-v4-prompt.md` (dark photographic banner)
-- `output/imagegen/musharraf-jamal-social-v5-prompt.md` (current poster design)
+- `output/imagegen/musharraf-jamal-social-v5-prompt.md` (brush lettering poster)
+- `output/imagegen/musharraf-jamal-social-v6-prompt.md` (portrait and olive wordmark)
+- `output/imagegen/musharraf-jamal-social-v7-prompt.md` (current photo print and signature)
 
 Project research corrected Greenloom's current payment-reconciliation positioning and visual identity from its [live website](https://greenloom.ai/en), Snaplock's documented PostgreSQL/MongoDB backup support, and Revizer's stack using the existing résumé.
 
