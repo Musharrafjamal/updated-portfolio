@@ -10,7 +10,7 @@ function source() {
   }).connection;
   const compact = matchMedia("(max-width: 700px)").matches || connection?.saveData ||
     /^(slow-2g|2g|3g)$/.test(connection?.effectiveType ?? "");
-  return compact ? "/videos/revizer/product-film-mobile-v1.mp4" : "/videos/revizer/product-film-hd-v1.mp4";
+  return compact ? "/videos/revizer/three-cursors-720.mp4" : "/videos/revizer/three-cursors.mp4";
 }
 
 function timestamp(seconds: number) {
